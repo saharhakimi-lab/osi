@@ -1,1897 +1,1184 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>אקדמיית השותפים של סהר - שיעור מטורלל: מודל ה-OSI</title>
-
-<!-- Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Assistant:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-<style>
-:root {
-  /* Day Ops - עיצוב בהיר כברירת מחדל */
-  --bg: #eef2f7;
-  --grid-line: rgba(15, 23, 42, 0.05);
-  --card: #ffffff;
-  --panel-border: #dbe2ec;
-  --text: #0f172a;
-  --text-muted: #5b6b82;
-  --cyan: #0e7490;
-  --cyan-soft: #e0f6fb;
-  --green: #047857;
-  --green-soft: #e1f8ef;
-  --amber: #b45309;
-  --amber-soft: #fdf1dd;
-  --violet: #6d28d9;
-  --violet-soft: #f1e9fc;
-  --shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.14);
-  --radius: 18px;
-}
-
-body.dark {
-  /* Night Ops - מצב לילה */
-  --bg: #090d16;
-  --grid-line: rgba(34, 211, 238, 0.06);
-  --card: #10182a;
-  --panel-border: rgba(34, 211, 238, 0.16);
-  --text: #e7edf6;
-  --text-muted: #8493ac;
-  --cyan: #22d3ee;
-  --cyan-soft: rgba(34, 211, 238, 0.12);
-  --green: #34d399;
-  --green-soft: rgba(52, 211, 153, 0.12);
-  --amber: #fbbf24;
-  --amber-soft: rgba(251, 191, 36, 0.12);
-  --violet: #a78bfa;
-  --violet-soft: rgba(167, 139, 250, 0.12);
-  --shadow: 0 20px 50px -14px rgba(0, 0, 0, 0.6);
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: 'Assistant', 'Heebo', sans-serif;
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 42px 42px;
-  color: var(--text);
-  transition: background-color 0.3s ease, color 0.3s ease;
-  padding-bottom: 60px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.mono { font-family: 'JetBrains Mono', monospace; }
-
-/* עיצוב מיועד למיסגור מושגים באנגלית */
-.en-term {
-  font-family: 'JetBrains Mono', monospace;
-  direction: ltr;
-  display: inline-block;
-  padding: 3px 8px;
-  margin: 1px 3px;
-  background: var(--cyan-soft);
-  color: var(--cyan);
-  border: 1px solid var(--cyan);
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 0.95em;
-  text-align: center;
-}
-
-/* ============ סטרייפ נע (TICKER) ============ */
-.ticker-bar {
-  background: linear-gradient(90deg, #991b1b, #dc2626, #b91c1c);
-  color: #ffffff;
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 4px 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.2);
-  position: relative;
-  z-index: 10;
-}
-
-.ticker-wrapper {
-  display: inline-block;
-  white-space: nowrap;
-  animation: marquee 30s linear infinite;
-}
-
-.ticker-item {
-  display: inline-block;
-  padding: 0 30px;
-}
-
-@keyframes marquee {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
-}
-
-/* ============ HEADER ============ */
-header {
-  position: relative;
-  background: linear-gradient(160deg, #fbf3e2 0%, #f7ecd6 55%, #f9efdb 100%);
-  color: #b91c1c;
-  padding: 8px 20px;
-  border-bottom: 1px solid rgba(185, 28, 28, 0.2);
-}
-
-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle at 12% 20%, rgba(185, 28, 28, 0.05), transparent 40%),
-    radial-gradient(circle at 88% 75%, rgba(217, 119, 6, 0.06), transparent 45%);
-  pointer-events: none;
-}
-
-.header-container {
-  position: relative;
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 auto;
-}
-
-.hero-image { flex-shrink: 0; }
-
-.hero-image img {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #b91c1c;
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
-  background: #fff;
-}
-
-.hero-titles {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.small-tag {
-  background: rgba(185, 28, 28, 0.1);
-  color: #b91c1c;
-  font-size: 10px;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 8px;
-  border: 1px solid rgba(185, 28, 28, 0.2);
-  line-height: 1.2;
-}
-
-.main-title {
-  font-family: 'Rubik', sans-serif;
-  font-size: 18px;
-  font-weight: 900;
-  color: #b91c1c;
-  margin: 1px 0;
-  line-height: 1.1;
-}
-
-header p.subtitle {
-  margin: 0;
-  color: #c2410c;
-  font-weight: 600;
-  font-size: 11.5px;
-  line-height: 1.2;
-}
-
-.header-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex: 0 1 auto;
-}
-
-.navbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.nav-btn {
-  font-family: 'Rubik', sans-serif;
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 6px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  border: none;
-  transition: transform 0.15s ease;
-}
-
-.nav-btn:hover { transform: translateY(-1px); }
-
-.nav-btn.outline {
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(185, 28, 28, 0.3);
-  color: #b91c1c;
-}
-
-.nav-btn.solid {
-  background: linear-gradient(120deg, #dc2626, #b91c1c);
-  color: #fff;
-}
-
-.statusbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
-  color: #b45309;
-}
-
-.statusbar .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #b91c1c;
-  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.2);
-  animation: pulse 1.8s ease-in-out infinite;
-}
-
-.statusbar .sep { opacity: 0.4; }
-
-.date-badge {
-  background: rgba(180, 83, 9, 0.1);
-  padding: 1px 6px;
-  border-radius: 4px;
-  border: 1px solid rgba(180, 83, 9, 0.2);
-  font-weight: 700;
-}
-
-.protocol-row {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.protocol-chip {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #b91c1c;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(185, 28, 28, 0.2);
-  padding: 1px 6px;
-  border-radius: 4px;
-}
-
-/* ============ מבנה כללי ============ */
-.container {
-  width: 94%;
-  max-width: 1400px;
-  margin: 20px auto;
-}
-
-.panel {
-  position: relative;
-  background: var(--card);
-  padding: 22px;
-  margin-bottom: 22px;
-  border-radius: var(--radius);
-  border: 1px solid var(--panel-border);
-  box-shadow: var(--shadow);
-}
-
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--panel-border);
-}
-
-.panel-head h2 {
-  color: var(--text);
-  font-family: 'Rubik', 'Assistant', sans-serif;
-  font-size: 19px;
-  font-weight: 800;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.panel-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--cyan);
-  background: var(--cyan-soft);
-  border: 1px solid var(--panel-border);
-  padding: 3px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-/* ============ TABS בשורה אחת רחבה מעל התוכן ============ */
-.tabs-nav {
-  display: flex;
-  gap: 8px;
-  flex-wrap: nowrap; /* מבטיח שורה אחת בסיסית */
-  margin-bottom: 20px;
-  border-bottom: 2px solid var(--panel-border);
-  padding-bottom: 12px;
-  width: 100%;
-}
-
-.tab-btn {
-  flex: 1;
-  font-family: 'Rubik', sans-serif;
-  font-size: 13.5px;
-  font-weight: 800;
-  padding: 10px 8px;
-  border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  background: var(--cyan-soft);
-  color: var(--cyan);
-  border-color: var(--cyan);
-}
-
-.tab-btn.active {
-  background: linear-gradient(120deg, #dc2626, #b91c1c);
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
-}
-
-/* ============ גריד 2 עמודות מתחת לטאבים ============ */
-.two-column-layout {
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 20px;
-  align-items: start;
-}
-
-@media (max-width: 960px) {
-  .tabs-nav {
-    flex-wrap: wrap; /* ברשתות קטנות יירד שורה בצורה נקי */
-  }
-  .two-column-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ============ עמודה ימנית (סיידבר) - מורדת מתחת לטאבים ============ */
-.osi-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: sticky;
-  top: 15px;
-}
-
-.osi-diagram-card {
-  background: var(--bg);
-  border: 2px dashed var(--panel-border);
-  border-radius: 14px;
-  padding: 12px;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  overflow: hidden;
-}
-
-.osi-diagram-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--cyan);
-  box-shadow: 0 8px 24px rgba(14, 116, 144, 0.15);
-}
-
-.osi-diagram-card img {
-  width: 100%;
-  max-height: 520px;
-  border-radius: 10px;
-  object-fit: contain;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  display: block;
-  margin: 0 auto;
-  background: #ffffff;
-}
-
-.osi-diagram-card .click-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  font-family: 'Rubik', sans-serif;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(120deg, #dc2626, #b91c1c);
-  padding: 4px 12px;
-  border-radius: 20px;
-  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.3);
-}
-
-/* ============ גלריית תמונות בתוך השכבות ============ */
-.layer-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.layer-img-card {
-  background: var(--card);
-  border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  padding: 8px;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.layer-img-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--cyan);
-}
-
-.layer-img-card img {
-  width: 100%;
-  height: 130px;
-  object-fit: cover;
-  border-radius: 6px;
-  background: #fff;
-}
-
-.layer-img-card span {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-top: 5px;
-}
-
-/* ============ כפתורי הרחבה בולטים ============ */
-.expand-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(120deg, #0e7490, #0284c7);
-  color: #ffffff;
-  font-family: 'Rubik', sans-serif;
-  font-weight: 800;
-  font-size: 15px;
-  padding: 10px 22px;
-  border-radius: 10px;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(14, 116, 144, 0.3);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  margin-top: 6px;
-}
-
-.expand-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(14, 116, 144, 0.45);
-  background: linear-gradient(120deg, #0284c7, #0369a1);
-}
-
-/* ============ כפתור מוכן לבוחן ============ */
-.ready-quiz-wrapper {
-  margin-top: 25px;
-  padding-top: 18px;
-  border-top: 2px dashed var(--panel-border);
-  text-align: center;
-}
-
-.start-quiz-btn {
-  background: linear-gradient(120deg, #047857, #10b981);
-  color: #ffffff;
-  font-family: 'Rubik', sans-serif;
-  font-weight: 900;
-  font-size: 17px;
-  padding: 14px 32px;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(4, 120, 87, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.start-quiz-btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 8px 25px rgba(4, 120, 87, 0.5);
-  background: linear-gradient(120deg, #059669, #34d399);
-}
-
-/* ============ MODAL LIGHTBOX ============ */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(9, 13, 22, 0.88);
-  backdrop-filter: blur(8px);
-  z-index: 100000;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.modal-overlay.active {
-  display: flex;
-}
-
-.modal-content {
-  position: relative;
-  max-width: 92vw;
-  max-height: 92vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.modal-content img {
-  max-width: 100%;
-  max-height: 85vh;
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-  border: 2px solid rgba(255,255,255,0.2);
-  background: #ffffff;
-  object-fit: contain;
-}
-
-.modal-close {
-  position: absolute;
-  top: -18px;
-  right: -18px;
-  width: 40px;
-  height: 40px;
-  background: #dc2626;
-  color: #ffffff;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  font-size: 20px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-  transition: transform 0.2s ease;
-}
-
-.modal-close:hover {
-  transform: scale(1.15);
-}
-
-.modal-caption {
-  color: #e7edf6;
-  font-family: 'Rubik', sans-serif;
-  font-weight: 800;
-  font-size: 14px;
-  margin-top: 10px;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-
-.tab-content {
-  display: none;
-  animation: fadeIn 0.25s ease-in-out;
-}
-
-.tab-content.active { display: block; }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.component-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.meta-box {
-  background: var(--bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  padding: 14px;
-}
-
-.meta-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--panel-border);
-  font-size: 14px;
-}
-
-.meta-item:last-child { border-bottom: none; }
-
-.meta-label { font-weight: 700; color: var(--text-muted); }
-.meta-val { 
-  font-family: 'JetBrains Mono', monospace; 
-  font-weight: 800; 
-  color: var(--cyan); 
-  font-size: 13.5px;
-}
-
-.comp-details {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.comp-title {
-  font-family: 'Rubik', sans-serif;
-  font-size: 22px;
-  font-weight: 900;
-  margin: 0;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.section-box {
-  background: var(--bg);
-  border-right: 5px solid var(--cyan);
-  border-radius: 10px;
-  padding: 16px;
-}
-
-.section-box h4 {
-  margin: 0 0 8px 0;
-  font-family: 'Rubik', sans-serif;
-  font-size: 17px;
-  color: var(--cyan);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.section-box p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.spec-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-}
-
-.spec-card {
-  background: var(--card);
-  border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  text-align: center;
-}
-
-.spec-card span {
-  display: block;
-  font-family: 'Assistant', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-
-.spec-card b {
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-/* ============ מבדק אינטראקטיבי ============ */
-.teacher-box {
-  background: linear-gradient(135deg, #6d28d9, #4c1d95);
-  color: #ffffff;
-  padding: 12px 18px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.teacher-box span {
-  font-family: 'Rubik', sans-serif;
-  font-weight: 800;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.teacher-btn {
-  background: #ffffff;
-  color: #6d28d9;
-  border: none;
-  font-family: 'Rubik', sans-serif;
-  font-weight: 900;
-  font-size: 14px;
-  padding: 6px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.teacher-btn:hover {
-  transform: scale(1.05);
-  background: #f1e9fc;
-}
-
-.quiz-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-
-.quiz-badge.easy { background: var(--green-soft); color: var(--green); }
-.quiz-badge.medium { background: var(--amber-soft); color: var(--amber); }
-.quiz-badge.hard { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
-
-.quiz-q {
-  margin-bottom: 22px;
-  padding: 18px;
-  background: var(--bg);
-  border-radius: 14px;
-  border: 1px solid var(--panel-border);
-  box-shadow: 0 3px 8px rgba(0,0,0,0.03);
-}
-
-.quiz-q h4 {
-  margin: 0 0 14px 0;
-  font-size: 17.5px;
-  color: var(--text);
-  font-weight: 800;
-  line-height: 1.5;
-}
-
-.quiz-options-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-@media (max-width: 680px) {
-  .quiz-options-grid { grid-template-columns: 1fr; }
-}
-
-.quiz-opt {
-  display: flex;
-  align-items: center;
-  padding: 12px 14px;
-  background: var(--card);
-  border: 1.5px solid var(--panel-border);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  font-weight: 700;
-  font-size: 15.5px;
-  user-select: none;
-}
-
-.quiz-opt:hover {
-  background: var(--cyan-soft);
-  border-color: var(--cyan);
-}
-
-.quiz-opt.correct-highlight {
-  background: var(--green-soft) !important;
-  border-color: var(--green) !important;
-  color: var(--green) !important;
-  font-weight: 900;
-}
-
-.quiz-opt input {
-  margin-left: 10px;
-  accent-color: #dc2626;
-  width: 18px;
-  height: 18px;
-}
-
-.quiz-btn {
-  background: linear-gradient(120deg, #dc2626, #b91c1c);
-  color: white;
-  border: none;
-  padding: 14px 32px;
-  font-family: 'Rubik', sans-serif;
-  font-weight: 800;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 17px;
-  box-shadow: 0 4px 15px rgba(185, 28, 28, 0.3);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.quiz-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(185, 28, 28, 0.4);
-}
-
-.quiz-result {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 12px;
-  font-weight: 800;
-  display: none;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-/* ============ רפלקציה ============ */
-.ref-form label {
-  display: block;
-  font-weight: 700;
-  margin-top: 10px;
-  margin-bottom: 4px;
-  color: var(--text);
-  font-size: 14.5px;
-}
-
-.ref-form textarea, .ref-form input[type="text"] {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid var(--panel-border);
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Assistant', sans-serif;
-  font-size: 14.5px;
-  margin-bottom: 6px;
-}
-
-/* ============ כפתור מצב תצוגה ============ */
-.darkBtn {
-  position: fixed;
-  top: 32px;
-  left: 15px;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(185, 28, 28, 0.35);
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 16px;
-  z-index: 9999;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  color: #b91c1c;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s ease;
-}
-
-.darkBtn:hover { transform: scale(1.08); }
-
-/* ============ עוזר הפרויקט הצף ============ */
-.bot-widget {
-    position: fixed;
-    bottom: 12px;
-    left: 12px;
-    width: 170px;
-    max-width: calc(100vw - 24px);
-    background: var(--card);
-    color: var(--text);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.25);
-    z-index: 9999;
-    animation: floatBot 4s ease-in-out infinite;
-    border: 1px solid var(--panel-border);
-    transition: width 0.25s ease, height 0.25s ease, opacity 0.2s ease;
-}
-
-.bot-widget.collapsed {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    animation: none;
-    cursor: pointer;
-}
-
-.bot-widget.collapsed .bot-header, 
-.bot-widget.collapsed .bot-body > *:not(.bot-avatar) {
-    display: none;
-}
-
-.bot-widget.collapsed .bot-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    height: 100%;
-}
-
-.bot-widget.collapsed .bot-avatar {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    border: 2px solid var(--cyan);
-}
-
-.bot-close {
-    margin-right: auto;
-    background: none;
-    border: none;
-    color: #eaf6fb;
-    cursor: pointer;
-    font-size: 10px;
-    line-height: 1;
-}
-
-.bot-header {
-    background: linear-gradient(135deg, #0b2540, #062a2e);
-    color: #eaf6fb;
-    padding: 6px 8px;
-    font-weight: 800;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-}
-
-.bot-header .dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: #34d399;
-    animation: pulse 1.8s ease-in-out infinite;
-}
-
-.bot-body { padding: 8px; }
-
-.bot-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: block;
-    margin: 0 auto 5px auto;
-    object-fit: cover;
-    border: 2px solid var(--cyan);
-}
-
-.bot-body p.greet {
-    margin: 0 0 3px 0;
-    font-weight: 800;
-    text-align: center;
-    font-size: 8.5px;
-}
-
-.bot-body .lead {
-    font-weight: 600;
-    font-size: 7.5px;
-    text-align: center;
-    color: var(--text-muted);
-    margin: 0 0 5px;
-}
-
-.bot-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    justify-content: center;
-    margin-bottom: 6px;
-}
-
-.bot-chip {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 6px;
-    color: var(--text-muted);
-    background: var(--bg);
-    border: 1px solid var(--panel-border);
-    padding: 1px 3px;
-    border-radius: 3px;
-}
-
-.bot-btn {
-    display: block;
-    text-align: center;
-    padding: 5px;
-    background: var(--green);
-    color: #06231a;
-    text-decoration: none;
-    border-radius: 4px;
-    font-weight: 800;
-    font-size: 7.5px;
-    font-family: 'JetBrains Mono', monospace;
-}
-
-footer {
-  background: var(--card);
-  border-top: 1px solid var(--panel-border);
-  color: var(--text-muted);
-  font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-  text-align: center;
-  padding: 16px;
-  margin-top: 30px;
-}
-
-@keyframes floatBot {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
-@media (max-width: 900px) {
-  .header-container { flex-direction: column; align-items: stretch; text-align: center; }
-  .header-right { flex-direction: column; text-align: center; justify-content: center; }
-  .hero-titles { align-items: center; }
-  .header-left { align-items: center; }
-  .navbar, .protocol-row { justify-content: center; }
-}
-
-@media (max-width: 640px) {
-  .main-title { font-size: 16px; }
-  .darkBtn { top: 25px; left: 10px; width: 32px; height: 32px; font-size: 14px; }
-  .panel { padding: 14px 10px; }
-  .hero-image img { width: 38px; height: 38px; }
-  .tab-btn { width: 100%; justify-content: center; }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מודל 7 השכבות OSI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #fbf8ee;
+            --paper: #ffffff;
+            --ink: #20150f;
+            --muted: #5a4a40;
+            --line: #e6d9bf;
+            --red: #b91c1c;
+            --red-text: #a11a1a;
+            --red-soft: #fcebe7;
+            --term: #0b5d73;
+            --term-soft: #e1f3f8;
+            --ok: #0b6b4a;
+            --ok-soft: #e0f5ec;
+            --bad: #a11a1a;
+            --bad-soft: #fcebe7;
+            --c-host: #0e7490;
+            --c-media: #047857;
+            --c-mid: #6d28d9;
+            --c-proto: #b45309;
+            --shadow: 0 10px 30px -12px rgba(120, 40, 20, 0.18);
+        }
+
+        body.dark {
+            --bg: #1a1412;
+            --paper: #251c18;
+            --ink: #f8efe7;
+            --muted: #d0c0b3;
+            --line: #43352d;
+            --red-text: #ff9b9b;
+            --red-soft: #3c1f1c;
+            --term: #7fdcf0;
+            --term-soft: #123640;
+            --ok: #6ee7b7;
+            --ok-soft: #12392b;
+            --bad: #ffb0b0;
+            --bad-soft: #432120;
+            --c-host: #5fd0e8;
+            --c-media: #5eead4;
+            --c-mid: #c4b5fd;
+            --c-proto: #fcd34d;
+            --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { font-size: 19px; }
+        @media (max-width: 600px) { html { font-size: 17px; } }
+
+        body {
+            margin: 0;
+            font-family: 'Heebo', 'Assistant', sans-serif;
+            font-weight: 500;
+            line-height: 1.85;
+            background: var(--bg);
+            color: var(--ink);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            padding-bottom: 50px;
+        }
+
+        .hidden { display: none !important; }
+
+        :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+
+        button { font-family: inherit; cursor: pointer; }
+
+        /* ===== מונחים באנגלית בתוך מסגרת ===== */
+        .english-term-box, .en-term {
+            display: inline-block;
+            direction: ltr;
+            unicode-bidi: isolate;
+            white-space: nowrap;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82em;
+            font-weight: 700;
+            line-height: 1.5;
+            padding: 0 0.45em;
+            margin: 0 0.15em;
+            border-radius: 7px;
+            border: 1.5px solid var(--term);
+            background: var(--term-soft);
+            color: var(--term);
+            vertical-align: baseline;
+        }
+
+        .num {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== כותרת עליונה ===== */
+        .site-header {
+            background: var(--paper);
+            border-bottom: 2px solid var(--line);
+        }
+
+        .header-inner {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand img {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 3px solid var(--red);
+            object-fit: cover;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            line-height: 1.25;
+            color: var(--red-text);
+        }
+
+        .brand p {
+            margin: 0;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: var(--muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .teacher-btn {
+            display: inline-flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 0 22px;
+            border-radius: 12px;
+            background: var(--red);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-decoration: none;
+        }
+
+        .teacher-btn:hover { background: #991b1b; }
+
+        .icon-btn {
+            min-height: 48px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 2px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .icon-btn:hover { border-color: var(--red); }
+
+        /* ===== כפתורי הטאבים ===== */
+        .tabs-wrap {
+            max-width: 1250px;
+            margin: 14px auto 0;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tab, .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 52px;
+            padding: 8px 14px;
+            text-align: right;
+            border-radius: 12px;
+            border: 2px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 0.9rem;
+            font-weight: 800;
+            line-height: 1.3;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            cursor: pointer;
+            font-family: 'Rubik', sans-serif;
+        }
+
+        .tab:hover, .tab-btn:hover { border-color: var(--red); color: var(--red-text); }
+
+        .tab .num-badge {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--red-soft);
+            color: var(--red-text);
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+
+        .tab.active, .tab-btn.active {
+            background: #b91c1c;
+            border-color: #b91c1c;
+            color: #fff;
+        }
+
+        .tab.active .num-badge { background: #fff; color: #b91c1c; }
+
+        .tab.quiz-tab {
+            background: #ffd400;
+            border-color: #20150f;
+            color: #000;
+        }
+        .tab.quiz-tab .num-badge { background: #000; color: #ffd400; }
+
+        /* ===== אזור התוכן ===== */
+        main {
+            max-width: 1250px;
+            margin: 20px auto 0;
+            padding: 0 20px 40px;
+        }
+
+        .lesson, .panel, .tab-content {
+            background: var(--paper);
+            border: 2px solid var(--line);
+            border-radius: 22px;
+            padding: clamp(22px, 4vw, 42px);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .lesson.active, .tab-content.active {
+            display: block;
+        }
+
+        h2, .comp-title {
+            margin: 0 0 14px;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.5rem, 3.5vw, 2rem);
+            line-height: 1.3;
+            color: var(--red-text);
+        }
+
+        h3 {
+            margin: 28px 0 12px;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            font-size: 1.3rem;
+            line-height: 1.4;
+        }
+
+        p { margin: 0 0 14px; font-size: 1.05rem; }
+        .lead { font-size: 1.15rem; font-weight: 500; }
+
+        /* גריד 2 עמודות לשכבות */
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 960px) { .two-column-layout { grid-template-columns: 1fr; } }
+
+        .osi-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .osi-diagram-card {
+            background: var(--bg);
+            border: 2px dashed var(--line);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .osi-diagram-card:hover { transform: translateY(-2px); border-color: var(--red); }
+        .osi-diagram-card img {
+            width: 100%;
+            max-height: 420px;
+            border-radius: 10px;
+            object-fit: contain;
+            background: #fff;
+            display: block;
+            margin: 0 auto;
+        }
+        .click-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #fff;
+            background: var(--red);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .meta-box {
+            background: var(--bg);
+            border: 2px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--line);
+            font-size: 0.95rem;
+        }
+        .meta-item:last-child { border-bottom: none; }
+        .meta-label { font-weight: 700; color: var(--muted); }
+        .meta-val { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--term); }
+
+        .section-box {
+            background: var(--bg);
+            border-right: 5px solid var(--red);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .section-box h4 {
+            margin: 0 0 8px 0;
+            font-family: 'Rubik', sans-serif;
+            font-size: 1.15rem;
+            color: var(--red-text);
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .spec-card {
+            background: var(--paper);
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+        .spec-card span { font-size: 0.9rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+        .spec-card b { font-size: 1rem; font-weight: 800; color: var(--ink); }
+
+        /* גלריית תמונות שכבה */
+        .layer-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .layer-img-card {
+            background: var(--paper);
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .layer-img-card:hover { border-color: var(--red); }
+        .layer-img-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; background: #fff; }
+        .layer-img-card span { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+        .expand-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--red);
+            color: #fff;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+            margin-top: 8px;
+        }
+        .expand-btn:hover { background: #991b1b; }
+
+        /* מבדק ובוחן */
+        .quiz-q {
+            margin-bottom: 22px;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 16px;
+            border: 2px solid var(--line);
+        }
+        .quiz-q h4 { margin: 0 0 12px 0; font-size: 1.15rem; color: var(--ink); font-weight: 800; line-height: 1.5; }
+        .quiz-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 680px) { .quiz-options-grid { grid-template-columns: 1fr; } }
+        .quiz-opt {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--paper);
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--ink);
+        }
+        .quiz-opt:hover { border-color: var(--red); }
+        .quiz-opt.correct-highlight {
+            background: var(--ok-soft) !important;
+            border-color: var(--ok) !important;
+            color: var(--ok) !important;
+            font-weight: 900;
+        }
+        .quiz-opt input { margin-left: 10px; accent-color: var(--red); width: 20px; height: 20px; }
+
+        .quiz-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .quiz-badge.easy { background: var(--ok-soft); color: var(--ok); }
+        .quiz-badge.medium { background: var(--term-soft); color: var(--term); }
+        .quiz-badge.hard { background: var(--bad-soft); color: var(--bad); }
+
+        .quiz-btn, .submit-btn {
+            background: var(--red);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-family: 'Rubik', sans-serif;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            box-shadow: var(--shadow);
+            transition: background 0.2s ease;
+        }
+        .quiz-btn:hover, .submit-btn:hover { background: #991b1b; }
+
+        .quiz-result {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 800;
+            display: none;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .teacher-box {
+            background: var(--bg);
+            border: 2px dashed var(--red);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .teacher-box span { font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--red-text); }
+
+        /* רפלקציה */
+        .ref-form label { display: block; font-weight: 700; margin-top: 14px; margin-bottom: 6px; color: var(--ink); font-size: 1.05rem; }
+        .ref-form textarea, .ref-form input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .ref-form textarea:focus, .ref-form input[type="text"]:focus { border-color: var(--red); outline: none; }
+
+        /* MODAL LIGHTBOX */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content { position: relative; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; }
+        .modal-content img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; object-fit: contain; }
+        .modal-close {
+            position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: grid; place-items: center;
+        }
+        .modal-caption { color: #fff; font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1rem; margin-top: 12px; text-align: center; }
+
+        /* פוטר ועוזר דן GPT */
+        footer {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 20px 20px 40px;
+            border-top: 2px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .bot {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            z-index: 90;
+        }
+        .bot-fab {
+            width: 76px; height: 76px; padding: 0; border-radius: 50%; border: 3px solid var(--red); background: #fff; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        .bot-fab img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .bot-card {
+            width: min(300px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 14px 34px rgba(0,0,0,0.35); overflow: hidden;
+        }
+        .bot.collapsed .bot-card { display: none; }
+        .bot:not(.collapsed) .bot-fab { display: none; }
+        .bot-top {
+            display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.85rem;
+        }
+        .bot-top button { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,0.2); color: #fff; font-size: 1rem; }
+        .bot-body { padding: 14px; text-align: center; }
+        .bot-body img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--red); margin: 0 auto 8px; display: block; }
+        .bot-body p { margin: 6px 0 12px; font-size: 0.85rem; line-height: 1.6; }
+        .bot-link {
+            display: block; padding: 10px; border-radius: 12px; background: var(--red); color: #fff; font-weight: 800; font-size: 0.9rem; text-decoration: none;
+        }
+    </style>
 </head>
-
 <body>
 
-<!-- 1. סטרייפ נע בחלק העליון -->
-<div class="ticker-bar">
-  <div class="ticker-wrapper">
-    <span class="ticker-item"> אקדמיית השותפים: שיעור עומק מטורלל על מודל ה-OSI!</span>
-    <span class="ticker-item"> טיפ לחיים: Layer 1 זה תמיד הכבל שאיזה מישהו ניתק בטעות...</span>
-    <span class="ticker-item"> TCP = מכתב רשום עם אישור מסירה | UDP = שיגור ושכח!</span>
-    <span class="ticker-item"> אל תשכחו לבצע את המבדק האינטראקטיבי המורחב 15 שאלות והרפלקציה בסוף השיעור!</span>
-  </div>
-</div>
-
-<button class="darkBtn" onclick="toggleDark()" title="החלף מצב תצוגה" id="darkToggleBtn">🌙</button>
-
-<header>
-  <div class="header-container">
-    <div class="header-right">
-      <div class="hero-image">
-        <img src="https://lh3.googleusercontent.com/d/1oIkZlLHZWtFgoDblyxziTALQZwsyxAOo" alt="אווטר">
-      </div>
-      <div class="hero-titles">
-        <span class="small-tag"> איך הכל מתחבר לנו?</span>
-        <h1 class="main-title">7 השכבות שמריצות את העולם!</h1>
-        <p class="subtitle">מהאפליקציה במסך ועד לביט החשמלי בכבל - הכמסה <span class="en-term">Encapsulation</span> בזמן אמת!</p>
-      </div>
-    </div>
-
-    <div class="header-left">
-      <nav class="navbar">
-        <a class="nav-btn solid" href="#tabs-section"> מעבדה</a>
-        <a class="nav-btn outline" href="javascript:void(0)" onclick="revealQuiz()"> מבדק 15 שאלות</a>
-        <a class="nav-btn outline" href="#ref-section"> רפלקציה</a>
-      </nav>
-
-      <div class="statusbar">
-        <span class="dot"></span>
-        <span>osi_mastery</span>
-        <span class="sep">//</span>
-        <span class="date-badge">📅 <span id="current-date"></span></span>
-      </div>
-
-      <div class="protocol-row">
-        <span class="protocol-chip">L7: APP</span>
-        <span class="protocol-chip">L4: TRANS</span>
-        <span class="protocol-chip">L3: NET</span>
-        <span class="protocol-chip">L2: LINK</span>
-        <span class="protocol-chip">L1: PHYS</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="container" id="tabs-section">
-
-  <div class="panel">
-    <!-- הטאבים פרוסים בשורה אחת לרוחב כל הפאנל -->
-    <div class="tabs-nav">
-      <button class="tab-btn active" onclick="openTab(event, 'l1', 'Layer 1', 'Physical', 'Bits', 'כבלים, אנטנות')">1. פיזית <span class="en-term">Physical</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l2', 'Layer 2', 'Data Link', 'Frame', 'Switch, NIC')">2. קו נתונים <span class="en-term">Data Link</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l3', 'Layer 3', 'Network', 'Packet', 'Router')">3. רשת <span class="en-term">Network</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l4', 'Layer 4', 'Transport', 'Segment', 'Ports')">4. תחבורה <span class="en-term">Transport</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l5', 'Layer 5', 'Session', 'Data', 'ניהול שיחות')">5. שיחה <span class="en-term">Session</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l6', 'Layer 6', 'Presentation', 'Data', 'הצפנה, דחיסה')">6. תצוגה <span class="en-term">Presentation</span></button>
-      <button class="tab-btn" onclick="openTab(event, 'l7', 'Layer 7', 'Application', 'Data', 'דפדפן, מייל')">7. אפליקציה <span class="en-term">Application</span></button>
-    </div>
-
-    <div class="two-column-layout">
-      <!-- עמודה ימנית (סיידבר): מתחילה מתחת לשורת הטאבים -->
-      <div class="osi-sidebar">
-        <!-- קופסת נתונים כלליים של השכבה הנבחרת -->
-        <div class="meta-box" id="sidebar-meta">
-          <div class="meta-item"><span class="meta-label">מספר:</span><span class="meta-val"><span class="en-term" id="meta-num">Layer 1</span></span></div>
-          <div class="meta-item"><span class="meta-label">שם:</span><span class="meta-val"><span class="en-term" id="meta-name">Physical</span></span></div>
-          <div class="meta-item"><span class="meta-label">PDU:</span><span class="meta-val"><span class="en-term" id="meta-pdu">Bits</span></span></div>
-          <div class="meta-item"><span class="meta-label">רכיבים:</span><span class="meta-val" id="meta-dev">כבלים, אנטנות</span></div>
+    <!-- כותרת עליונה -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <img src="https://lh3.googleusercontent.com/d/1oIkZlLHZWtFgoDblyxziTALQZwsyxAOo" alt="אווטר המורה">
+                <div>
+                    <h1>מודל 7 השכבות OSI</h1>
+                    <p>אקדמיית השותפים: מהאפליקציה ועד לביט החשמלי בזמן אמת</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a class="teacher-btn" href="https://gemini.google.com/gem/13FFjtbW5S3yg0EE1qBEQiP8GEMwoepKu?usp=sharing" target="_blank" rel="noopener">אקדמיית השותפים</a>
+                <button class="icon-btn" id="darkToggleBtn" onclick="toggleDark()">🌙 מצב לילה</button>
+            </div>
         </div>
+    </header>
 
-        <!-- תמונת הדיאגרמה -->
-        <div class="osi-diagram-card" onclick="openModal('https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc', 'מודל ה-OSI - דיאגרמה מלאה')">
-          <img src="https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc" alt="מודל ה-OSI - דיאגרמה מלאה">
-          <div>
-            <span class="click-hint">🔍 לחץ להגדלה</span>
-          </div>
+    <!-- סרגל הטאבים -->
+    <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="שלבי השיעור">
+            <button class="tab active" role="tab" aria-selected="true" onclick="openTab(event, 'l1', 'Layer 1', 'Physical', 'Bits', 'כבלים, אנטנות')">
+                <span class="num-badge">1</span><span>פיזית Physical</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l2', 'Layer 2', 'Data Link', 'Frame', 'Switch, NIC')">
+                <span class="num-badge">2</span><span>קו נתונים Data Link</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l3', 'Layer 3', 'Network', 'Packet', 'Router')">
+                <span class="num-badge">3</span><span>רשת Network</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l4', 'Layer 4', 'Transport', 'Segment', 'Ports')">
+                <span class="num-badge">4</span><span>תחבורה Transport</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l5', 'Layer 5', 'Session', 'Data', 'ניהול שיחות')">
+                <span class="num-badge">5</span><span>שיחה Session</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l6', 'Layer 6', 'Presentation', 'Data', 'הצפנה, דחיסה')">
+                <span class="num-badge">6</span><span>תצוגה Presentation</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="openTab(event, 'l7', 'Layer 7', 'Application', 'Data', 'דפדפן, מייל')">
+                <span class="num-badge">7</span><span>אפליקציה Application</span>
+            </button>
+            <button class="tab quiz-tab" role="tab" aria-selected="false" onclick="revealQuiz()">
+                <span class="num-badge">✎</span><span>מבדק 15 שאלות</span>
+            </button>
+            <button class="tab" role="tab" aria-selected="false" onclick="document.getElementById('ref-section').scrollIntoView({behavior:'smooth'})">
+                <span class="num-badge">🧠</span><span>רפלקציה</span>
+            </button>
         </div>
-      </div>
+    </div>
 
-      <!-- עמודה שמאלית מורחבת: תוכן המידע המפורט בלבד -->
-      <div>
-        <!-- LAYER 1 -->
-        <div id="l1" class="tab-content active">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 1 - השכבה הפיזית <span class="en-term">Physical Layer</span></h3>
-              
-              <div class="section-box">
-                <h4>⚡ תפקיד השכבה</h4>
-                <p>הקרקע המוצקה של הרשת! השכבה הפיזית אחראית על העברת הביטים הגולמיים <span class="en-term">01010101</span> על גבי התווך הפיזי. היא ממירה את הביטים לפולסים חשמליים בכבלי נחושת, פולסים של אור בסיבים אופטיים, או גלי רדיו ב-<span class="en-term">Wi-Fi</span>.</p>
-              </div>
+    <main>
+        <div class="panel active" style="display: block;">
+            <div class="two-column-layout">
+                <!-- עמודה ימנית: סיידבר קבוע עם נתונים ודיאגרמה -->
+                <div class="osi-sidebar">
+                    <div class="meta-box" id="sidebar-meta">
+                        <div class="meta-item"><span class="meta-label">מספר:</span><span class="meta-val"><span class="en-term" id="meta-num">Layer 1</span></span></div>
+                        <div class="meta-item"><span class="meta-label">שם:</span><span class="meta-val"><span class="en-term" id="meta-name">Physical</span></span></div>
+                        <div class="meta-item"><span class="meta-label">PDU:</span><span class="meta-val"><span class="en-term" id="meta-pdu">Bits</span></span></div>
+                        <div class="meta-item"><span class="meta-label">רכיבים:</span><span class="meta-val" id="meta-dev">כבלים, אנטנות</span></div>
+                    </div>
 
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> תשתיות וציוד</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>נחושת</span><b><span class="en-term">UTP Cat6 / RJ-45</span></b></div>
-                  <div class="spec-card"><span>אופטיקה</span><b><span class="en-term">Single/Multi-Mode</span></b></div>
-                  <div class="spec-card"><span>ישן</span><b><span class="en-term">Hub / Repeaters</span></b></div>
-                  <div class="spec-card"><span>אלחוט</span><b><span class="en-term">2.4GHz / 5GHz</span></b></div>
+                    <div class="osi-diagram-card" onclick="openModal('https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc', 'מודל ה-OSI - דיאגרמה מלאה')">
+                        <img src="https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc" alt="מודל ה-OSI">
+                        <div><span class="click-hint">🔍 לחץ להגדלה</span></div>
+                    </div>
                 </div>
 
-                <!-- גלריית תמונות - שכבה 1 -->
-                <div class="layer-gallery">
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/17iop6FSthN4wSvGWK9X2Vd9ecD9nZ8LP', 'תשתיות וציוד פיזי - 1')">
-                    <img src="https://lh3.googleusercontent.com/d/17iop6FSthN4wSvGWK9X2Vd9ecD9nZ8LP" alt="ציוד פיזי 1">
-                    <span> לחץ להגדלה</span>
-                  </div>
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu', 'תשתיות וציוד פיזי - 2')">
-                    <img src="https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu" alt="ציוד פיזי 2">
-                    <span> לחץ להגדלה</span>
-                  </div>
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1j4L2sBSPPXYUaEjMyj6y66wIEoBdESW3', 'תשתיות וציוד פיזי - 3')">
-                    <img src="https://lh3.googleusercontent.com/d/1j4L2sBSPPXYUaEjMyj6y66wIEoBdESW3" alt="ציוד פיזי 3">
-                    <span> לחץ להגדלה</span>
-                  </div>
-                </div>
-              </div>
+                <!-- עמודה שמאלית: תוכן השכבות -->
+                <div>
+                    <!-- LAYER 1 -->
+                    <div id="l1" class="tab-content active">
+                        <h2 class="comp-title">שכבה 1 - השכבה הפיזית <span class="en-term">Physical Layer</span></h2>
+                        <div class="section-box">
+                            <h4>⚡ תפקיד השכבה</h4>
+                            <p>הקרקע המוצקה של הרשת! השכבה הפיזית אחראית על העברת הביטים הגולמיים <span class="en-term">01010101</span> על גבי התווך הפיזי. היא ממירה את הביטים לפולסים חשמליים בכבלי נחושת, פולסים של אור בסיבים אופטיים, או גלי רדיו ב-<span class="en-term">Wi-Fi</span>.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);">🔌 תשתיות וציוד</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>נחושת</span><b><span class="en-term">UTP Cat6 / RJ-45</span></b></div>
+                                <div class="spec-card"><span>אופטיקה</span><b><span class="en-term">Single/Multi-Mode</span></b></div>
+                                <div class="spec-card"><span>ישן</span><b><span class="en-term">Hub / Repeaters</span></b></div>
+                                <div class="spec-card"><span>אלחוט</span><b><span class="en-term">2.4GHz / 5GHz</span></b></div>
+                            </div>
+                            <div class="layer-gallery">
+                                <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/17iop6FSthN4wSvGWK9X2Vd9ecD9nZ8LP', 'תשתיות וציוד פיזי - 1')">
+                                    <img src="https://lh3.googleusercontent.com/d/17iop6FSthN4wSvGWK9X2Vd9ecD9nZ8LP" alt="ציוד 1">
+                                    <span>הגדלה</span>
+                                </div>
+                                <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu', 'תשתיות וציוד פיזי - 2')">
+                                    <img src="https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu" alt="ציוד 2">
+                                    <span>הגדלה</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ של אלופים</h4>
-                <p>כשאומרים בטכנאות "בעיית <span class="en-term">Layer 1</span>", מתכוונים בדרך כלל לפתרון הכי יסודי: הכבל יצא מהמקום או נתלש! תמיד תבדקו את הכבל קודם.</p>
-              </div>
+                    <!-- LAYER 2 -->
+                    <div id="l2" class="tab-content">
+                        <h2 class="comp-title">שכבה 2 - שכבת קו הנתונים <span class="en-term">Data Link Layer</span></h2>
+                        <div class="section-box">
+                            <h4>🔗 תפקיד השכבה</h4>
+                            <p>שכבת התקשורת ברשת המקומית <span class="en-term">LAN</span>! היא עושה אריזה מחדש של המידע ל-<span class="en-term">Frames</span> מסגרות ומצמידה להן כתובות פיזיות <span class="en-term">MAC Addresses</span>.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> רכיבים ופרוטוקולים</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>כתובת</span><b><span class="en-term">MAC Address</span></b></div>
+                                <div class="spec-card"><span>תקן</span><b><span class="en-term">Ethernet 802.3</span></b></div>
+                                <div class="spec-card"><span>תרגום</span><b><span class="en-term">ARP Protocol</span></b></div>
+                                <div class="spec-card"><span>חומרה</span><b><span class="en-term">Switch / NIC</span></b></div>
+                            </div>
+                        </div>
+                        <a href="https://saharhakimi-lab.github.io/mac/" target="_blank" class="expand-btn">🔗 לחץ להרחבה על שכבה 2</a>
+                    </div>
+
+                    <!-- LAYER 3 -->
+                    <div id="l3" class="tab-content">
+                        <h2 class="comp-title">שכבה 3 - שכבת הרשת <span class="en-term">Network Layer</span></h2>
+                        <div class="section-box">
+                            <h4>⚡ תפקיד השכבה</h4>
+                            <p>שכבת הניתוב והכתובות הלוגיות! אחראית על העברת החבילות <span class="en-term">Packets</span> מקצה לקצה בין רשתות שונות באמצעות כתובות <span class="en-term">IPv4 / IPv6</span> וניתוב ראוטרים.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> טכנולוגיות ופרוטוקולים</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>כתובות</span><b><span class="en-term">IPv4 / IPv6</span></b></div>
+                                <div class="spec-card"><span>בקרה</span><b><span class="en-term">ICMP Ping</span></b></div>
+                                <div class="spec-card"><span>ניתוב</span><b><span class="en-term">OSPF, BGP</span></b></div>
+                                <div class="spec-card"><span>חומרה</span><b><span class="en-term">Router</span></b></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAYER 4 -->
+                    <div id="l4" class="tab-content">
+                        <h2 class="comp-title">שכבה 4 - שכבת התחבורה <span class="en-term">Transport Layer</span></h2>
+                        <div class="section-box">
+                            <h4> תפקיד השכבה</h4>
+                            <p>אחראית על העברת הנתונים בין תהליכים <span class="en-term">Process-to-Process</span> באמצעות מקטעים <span class="en-term">Segments</span> ומספרי פורטים <span class="en-term">Ports</span> (<span class="en-term">TCP / UDP</span>).</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> פרוטוקולים מובילים</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span><span class="en-term">TCP</span> אמין</span><b><span class="en-term">Three-Way Handshake</span></b></div>
+                                <div class="spec-card"><span><span class="en-term">UDP</span> מהיר</span><b>ללא אישור קבלה</b></div>
+                            </div>
+                        </div>
+                        <a href="https://saharhakimi-lab.github.io/layer4/" target="_blank" class="expand-btn">🔗 לחץ להרחבה על שכבה 4</a>
+                    </div>
+
+                    <!-- LAYER 5 -->
+                    <div id="l5" class="tab-content">
+                        <h2 class="comp-title">שכבה 5 - שכבת השיחה <span class="en-term">Session Layer</span></h2>
+                        <div class="section-box">
+                            <h4>⚡ תפקיד השכבה</h4>
+                            <p>המרכזיה שמנהלת את הדיאלוג! שכבה זו אחראית לפתוח, לשמור ולסגור את השיחות <span class="en-term">Sessions</span> בין מחשבים, כולל נקודות ביקורת <span class="en-term">Checkpoints</span>.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> טכנולוגיות</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>שיחות</span><b><span class="en-term">NetBIOS</span></b></div>
+                                <div class="spec-card"><span>שיתוף</span><b><span class="en-term">SMB / RPC</span></b></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAYER 6 -->
+                    <div id="l6" class="tab-content">
+                        <h2 class="comp-title">שכבה 6 - שכבת התצוגה <span class="en-term">Presentation Layer</span></h2>
+                        <div class="section-box">
+                            <h4>⚡ תפקיד השכבה</h4>
+                            <p>מתרגמת קידודים כמו <span class="en-term">UTF-8</span>, מבצעת דחיסת נתונים והצפנה/פענוח <span class="en-term">SSL/TLS</span>.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> פורמטים</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>הצפנה</span><b><span class="en-term">SSL / TLS</span></b></div>
+                                <div class="spec-card"><span>מולטימדיה</span><b><span class="en-term">JPEG, MP4</span></b></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAYER 7 -->
+                    <div id="l7" class="tab-content">
+                        <h2 class="comp-title">שכבה 7 - שכבת האפליקציה <span class="en-term">Application Layer</span></h2>
+                        <div class="section-box">
+                            <h4> תפקיד השכבה</h4>
+                            <p>השכבה שדרכה המשתמש מקיים אינטראקציה עם הרשת באמצעות פרוטוקולים כמו <span class="en-term">HTTP/HTTPS</span>, <span class="en-term">DNS</span>, ו-<span class="en-term">SMTP</span>.</p>
+                        </div>
+                        <div class="section-box" style="border-color: var(--ok);">
+                            <h4 style="color: var(--ok);"> פרוטוקולים</h4>
+                            <div class="spec-grid">
+                                <div class="spec-card"><span>גלישה</span><b><span class="en-term">HTTP / HTTPS</span></b></div>
+                                <div class="spec-card"><span>שמות</span><b><span class="en-term">DNS</span></b></div>
+                            </div>
+                        </div>
+                        <a href="https://saharhakimi-lab.github.io/applayer7/" target="_blank" class="expand-btn">🔗 לחץ להרחבה על שכבה 7</a>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
 
-        <!-- LAYER 2 -->
-        <div id="l2" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title">🔗 שכבה 2 - שכבת קו הנתונים <span class="en-term">Data Link Layer</span></h3>
-              
-              <div class="section-box">
-                <h4> תפקיד השכבה</h4>
-                <p>שכבת התקשורת ברשת המקומית <span class="en-term">LAN</span>! היא עושה אריזה מחדש של המידע ל-<span class="en-term">Frames</span> מסגרות ומצמידה להן כתובות פיזיות <span class="en-term">MAC Addresses</span>. היא מבטיחה שהמידע יעבור בבטחה ובלי שגיאות בין שני רכיבים הנמצאים באותו המקטע הפיזי.</p>
-              </div>
+        <!-- פאנל המבדק האינטראקטיבי (15 שאלות) -->
+        <div class="panel" id="quiz-section" style="display: none;">
+            <h2>📝 מבדק ידע אינטראקטיבי מורחב - 15 שאלות</h2>
+            <p class="lead">בחנו את עצמכם על כל שכבות מודל ה-OSI.</p>
 
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> רכיבים ופרוטוקולים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>כתובת</span><b><span class="en-term">MAC Address</span></b></div>
-                  <div class="spec-card"><span>תקן</span><b><span class="en-term">Ethernet 802.3</span></b></div>
-                  <div class="spec-card"><span>תרגום</span><b><span class="en-term">ARP Protocol</span></b></div>
-                  <div class="spec-card"><span>חומרה</span><b><span class="en-term">Switch / NIC</span></b></div>
+            <div class="teacher-box">
+                <span>🔑 חלונית מורה - חשיפת תשובות נכונות למבדק</span>
+                <button type="button" class="teacher-btn" onclick="revealTeacherAnswers()">🔓 הצג תשובות מורה</button>
+            </div>
+
+            <form id="quizForm">
+                <!-- שאלה 1 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge easy">רמה: קל 🟢</span>
+                    <h4>1. באיזו שכבה במודל ה-<span class="en-term">OSI</span> פועל נתב <span class="en-term">Router</span>?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q1_a"><input type="radio" name="q1" value="a"> שכבה 2 Data Link</label>
+                        <label class="quiz-opt" id="q1_b"><input type="radio" name="q1" value="b"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q1_c"><input type="radio" name="q1" value="c"> שכבה 4 Transport</label>
+                        <label class="quiz-opt" id="q1_d"><input type="radio" name="q1" value="d"> שכבה 1 Physical</label>
+                    </div>
                 </div>
 
-                <!-- גלריית תמונות - שכבה 2 -->
-                <div class="layer-gallery">
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu', 'רכיבים ודיאגרמה - שכבה 2')">
-                    <img src="https://lh3.googleusercontent.com/d/1f6JNuX8kE9oPud4-qDDrcvrLSC_v4efu" alt="שכבה 2 - תמונה">
-                    <span> לחץ להגדלה</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- כפתור הרחבה לשכבה 2 -->
-              <div>
-                <a href="https://saharhakimi-lab.github.io/mac/" target="_blank" class="expand-btn">
-                  🔗 לחץ להרחבה
-                </a>
-              </div>
-
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ מטורלל  </h4>
-                <p>שכבה 2 מחולקת לשתי תתי-שכבות: <span class="en-term">LLC</span> בקרת קישור לוגי ו-<span class="en-term">MAC</span> בקרת גישה למדיה. הסוויטש שלכם עובד בדיוק בשכבה הזו!</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LAYER 3 -->
-        <div id="l3" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 3 - שכבת הרשת <span class="en-term">Network Layer</span></h3>
-              
-              <div class="section-box">
-                <h4>⚡ תפקיד השכבה</h4>
-                <p>שכבת הניתוב והכתובות הלוגיות! היא אחראית על העברת החבילות <span class="en-term">Packets</span> מקצה לקצה בין רשתות שונות ונפרדות. השכבה מוסיפה לכל חבילה את כתובת ה-<span class="en-term">IP</span> של המקור ואת כתובת ה-<span class="en-term">IP</span> של היעד ומחליטה באיזה נתיב הכי כדאי לנתב אותה.</p>
-              </div>
-
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> טכנולוגיות ופרוטוקולים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>כתובות</span><b><span class="en-term">IPv4 / IPv6</span></b></div>
-                  <div class="spec-card"><span>בקרה</span><b><span class="en-term">ICMP Ping</span></b></div>
-                  <div class="spec-card"><span>ניתוב</span><b><span class="en-term">OSPF, BGP, RIP</span></b></div>
-                  <div class="spec-card"><span>חומרה</span><b><span class="en-term">Router / L3 Switch</span></b></div>
+                <!-- שאלה 2 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge easy">רמה: קל 🟢</span>
+                    <h4>2. מהי יחידת המידע <span class="en-term">PDU</span> בשכבה 4 <span class="en-term">Transport Layer</span>?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q2_a"><input type="radio" name="q2" value="a"> Packet חבילה</label>
+                        <label class="quiz-opt" id="q2_b"><input type="radio" name="q2" value="b"> Frame מסגרת</label>
+                        <label class="quiz-opt" id="q2_c"><input type="radio" name="q2" value="c"> Segment סגמנט</label>
+                        <label class="quiz-opt" id="q2_d"><input type="radio" name="q2" value="d"> Bits ביטים</label>
+                    </div>
                 </div>
 
-                <!-- גלריית תמונות - שכבה 3 -->
-                <div class="layer-gallery">
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1Cr4C8JnlwhPdsWDE62IeUJJvlqj9yH3s', 'דיאגרמת רשת - שכבה 3')">
-                    <img src="https://lh3.googleusercontent.com/d/1Cr4C8JnlwhPdsWDE62IeUJJvlqj9yH3s" alt="שכבה 3 - דיאגרמה 1">
-                    <span> לחץ להגדלה</span>
-                  </div>
-                  <div class="layer-img-card" onclick="openModal('https://lh3.googleusercontent.com/d/1aKMn6c4IsjcjiaUn6-zNjJgQ7N9i4aGB', 'דיאגרמת ניתוב IP - שכבה 3')">
-                    <img src="https://lh3.googleusercontent.com/d/1aKMn6c4IsjcjiaUn6-zNjJgQ7N9i4aGB" alt="שכבה 3 - דיאגרמה 2">
-                    <span> לחץ להגדלה</span>
-                  </div>
+                <!-- שאלה 3 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge easy">רמה: קל 🟢</span>
+                    <h4>3. באיזו שכבה מתרחשת הצפנת נתונים כמו <span class="en-term">SSL/TLS</span> ודחיסת מידע?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q3_a"><input type="radio" name="q3" value="a"> שכבה 6 Presentation</label>
+                        <label class="quiz-opt" id="q3_b"><input type="radio" name="q3" value="b"> שכבה 7 Application</label>
+                        <label class="quiz-opt" id="q3_c"><input type="radio" name="q3" value="c"> שכבה 5 Session</label>
+                        <label class="quiz-opt" id="q3_d"><input type="radio" name="q3" value="d"> שכבה 2 Data Link</label>
+                    </div>
                 </div>
-              </div>
 
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ מטורלל של אחים</h4>
-                <p>בכל פעם שאתם מריצים <span class="en-term">ping 8.8.8.8</span> ב-<span class="en-term">CMD</span>, אתם מפעילים הודעת <span class="en-term">ICMP</span> בשכבה 3 ובודקים את הקישוריות שלכם!</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LAYER 4 -->
-        <div id="l4" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 4 - שכבת התחבורה <span class="en-term">Transport Layer</span></h3>
-              
-              <div class="section-box">
-                <h4> תפקיד השכבה</h4>
-                <p>אחראית על העברת הנתונים בין תהליכים <span class="en-term">Process-to-Process</span>. היא קוטעת את המידע הפיזי למקטעים קטנים <span class="en-term">Segments</span>, ומצמידה מספרי פורטים <span class="en-term">Ports</span> כדי לדעת לאיזה אפליקציה המידע שייך במחשב למשל פורט 80 לגלישה, פורט 25 למייל.</p>
-              </div>
-
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> שני הפרוטוקולים המובילים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span><span class="en-term">TCP</span> אמין</span><b><span class="en-term">Three-Way Handshake</span></b></div>
-                  <div class="spec-card"><span><span class="en-term">UDP</span> מהיר</span><b>ללא אישור קבלה</b></div>
-                  <div class="spec-card"><span>פורטים</span><b><span class="en-term">0 - 65,535</span></b></div>
-                  <div class="spec-card"><span>בקרה</span><b><span class="en-term">Flow Control</span></b></div>
+                <!-- שאלה 4 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge easy">רמה: קל 🟢</span>
+                    <h4>4. באיזו שכבה פועל מתג רשת רגיל <span class="en-term">L2 Switch</span>?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q4_a"><input type="radio" name="q4" value="a"> שכבה 1 Physical</label>
+                        <label class="quiz-opt" id="q4_b"><input type="radio" name="q4" value="b"> שכבה 2 Data Link</label>
+                        <label class="quiz-opt" id="q4_c"><input type="radio" name="q4" value="c"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q4_d"><input type="radio" name="q4" value="d"> שכבה 4 Transport</label>
+                    </div>
                 </div>
-              </div>
 
-              <!-- כפתור הרחבה לשכבה 4 -->
-              <div>
-                <a href="https://saharhakimi-lab.github.io/layer4/" target="_blank" class="expand-btn">
-                  🔗 לחץ להרחבה
-                </a>
-              </div>
-
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ לפנתאון  </h4>
-                <p>זוכרים? <span class="en-term">TCP</span> שולח מכתב רשום עם אישור מסירה <span class="en-term">SYN</span> ➔ <span class="en-term">SYN-ACK</span> ➔ <span class="en-term">ACK</span>. לעומתו, <span class="en-term">UDP</span> מטיף חבילות באוויר כמו ספאם ואינו בודק אם קיבלתם!</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LAYER 5 -->
-        <div id="l5" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 5 - שכבת השיחה <span class="en-term">Session Layer</span></h3>
-              
-              <div class="section-box">
-                <h4>⚡ תפקיד השכבה</h4>
-                <p>המרכזיה שמנהלת את הדיאלוג! שכבה זו אחראית לפתוח, לשמור ולסגור את ה"שיחות" <span class="en-term">Sessions</span> בין שני מחשבים ברשת. היא דואגת שהתקשורת תישאר פתוחה כל עוד מעבירים מידע, ותסגר מיד כשמסיימים כדי לא לבזבז משאבים.</p>
-              </div>
-
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> טכנולוגיות ופרוטוקולים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>שיחות</span><b><span class="en-term">NetBIOS</span></b></div>
-                  <div class="spec-card"><span>שיתוף</span><b><span class="en-term">SMB / RPC</span></b></div>
-                  <div class="spec-card"><span>מנהרה</span><b><span class="en-term">PPTP</span></b></div>
-                  <div class="spec-card"><span>סנכרון</span><b><span class="en-term">Checkpoints</span></b></div>
+                <!-- שאלה 5 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>5. פרוטוקולים כמו <span class="en-term">HTTP</span>, <span class="en-term">DNS</span>, ו-<span class="en-term">SMTP</span> שייכים לאיזו שכבה?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q5_a"><input type="radio" name="q5" value="a"> שכבה 5 Session</label>
+                        <label class="quiz-opt" id="q5_b"><input type="radio" name="q5" value="b"> שכבה 6 Presentation</label>
+                        <label class="quiz-opt" id="q5_c"><input type="radio" name="q5" value="c"> שכבה 7 Application</label>
+                        <label class="quiz-opt" id="q5_d"><input type="radio" name="q5" value="d"> שכבה 4 Transport</label>
+                    </div>
                 </div>
-              </div>
 
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ למכובדים  </h4>
-                <p>שכבת השיחה מציבה "<span class="en-term">Checkpoints</span>" במהלך הורדת קבצים גדולים. אם החיבור מתנתק באמצע, היא יודעת להמשיך בדיוק מהנקודה שנעצרה ולא להתחיל מחדש!</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LAYER 6 -->
-        <div id="l6" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 6 - שכבת התצוגה <span class="en-term">Presentation Layer</span></h3>
-              
-              <div class="section-box">
-                <h4>⚡ תפקיד השכבה</h4>
-                <p>השכבה שדואגת שהמידע יגיע בפורמט שהמקבל יוכל להבין! היא מבצעת תרגום בין קידודים שונים למשל <span class="en-term">ASCII</span> ל-<span class="en-term">UTF-8</span>, דוחסת את המידע כדי שיטוס מהר יותר, ומבצעת הצפנה <span class="en-term">Encryption</span> ופענוח <span class="en-term">Decryption</span> לשמירה על אבטחה.</p>
-              </div>
-
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> פורמטים ופרוטוקולים נפוצים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>הצפנה</span><b><span class="en-term">SSL / TLS</span></b></div>
-                  <div class="spec-card"><span>תמונות</span><b><span class="en-term">JPEG, PNG</span></b></div>
-                  <div class="spec-card"><span>וידאו</span><b><span class="en-term">MP4, MP3</span></b></div>
-                  <div class="spec-card"><span>קידוד</span><b><span class="en-term">ASCII, UTF-8</span></b></div>
+                <!-- שאלה 6 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>6. כתובת <span class="en-term">MAC</span> הינה כתובת פיזית המוטבעת בכרטיס הרשת. לאיזו שכבה היא שייכת?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q6_a"><input type="radio" name="q6" value="a"> שכבה 1 Physical</label>
+                        <label class="quiz-opt" id="q6_b"><input type="radio" name="q6" value="b"> שכבה 2 Data Link</label>
+                        <label class="quiz-opt" id="q6_c"><input type="radio" name="q6" value="c"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q6_d"><input type="radio" name="q6" value="d"> שכבה 4 Transport</label>
+                    </div>
                 </div>
-              </div>
 
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ זהב </h4>
-                <p>כשאתם נכנסים לאתר מאובטח והמנעול הירוק דולק <span class="en-term">HTTPS</span>, הצפנת ה-<span class="en-term">TLS</span> מתרחשת בשכבה הזו בדיוק!</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- LAYER 7 -->
-        <div id="l7" class="tab-content">
-          <div class="component-grid">
-            <div class="comp-details">
-              <h3 class="comp-title"> שכבה 7 - שכבת האפליקציה <span class="en-term">Application Layer</span></h3>
-              
-              <div class="section-box">
-                <h4> תפקיד השכבה</h4>
-                <p>השכבה הראשונה שבאמצעותה המשתמש מקיים אינטראקציה עם הרשת. היא מספקת את ממשקי התקשורת והפרוטוקולים ישירות לאפליקציות שלכם דפדפן האינטרנט, תוכנת ה-<span class="en-term">Email</span>, או תוכנת העברת הקבצים.</p>
-              </div>
-
-              <div class="section-box" style="border-color: var(--green);">
-                <h4 style="color: var(--green);"> פרוטוקולים מרכזיים</h4>
-                <div class="spec-grid">
-                  <div class="spec-card"><span>גלישה</span><b><span class="en-term">HTTP / HTTPS</span></b></div>
-                  <div class="spec-card"><span>שמות</span><b><span class="en-term">DNS</span></b></div>
-                  <div class="spec-card"><span>דואר</span><b><span class="en-term">SMTP / IMAP</span></b></div>
-                  <div class="spec-card"><span>קבצים</span><b><span class="en-term">FTP / SFTP</span></b></div>
+                <!-- שאלה 7 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>7. מהי התכונה המרכזית של פרוטוקול <span class="en-term">TCP</span> לעומת <span class="en-term">UDP</span> בשכבה 4?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q7_a"><input type="radio" name="q7" value="a"> TCP מהיר יותר וללא בדיקת שגיאות</label>
+                        <label class="quiz-opt" id="q7_b"><input type="radio" name="q7" value="b"> TCP מעביר מידע ללא הקמת חיבור</label>
+                        <label class="quiz-opt" id="q7_c"><input type="radio" name="q7" value="c"> TCP מבטיח הגעת נתונים ולוחץ ידיים ב-Handshake</label>
+                        <label class="quiz-opt" id="q7_d"><input type="radio" name="q7" value="d"> TCP פועל אך ורק בשכבה 3</label>
+                    </div>
                 </div>
-              </div>
 
-              <!-- כפתור הרחבה לשכבה 7 -->
-              <div>
-                <a href="https://saharhakimi-lab.github.io/applayer7/" target="_blank" class="expand-btn">
-                  🔗 לחץ להרחבה
-                </a>
-              </div>
+                <!-- שאלה 8 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>8. מהו הסדר הנכון של הכמסת הנתונים <span class="en-term">Encapsulation</span> משכבה 7 ועד לשכבה 1?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q8_a"><input type="radio" name="q8" value="a"> Bits ➔ Frames ➔ Packets ➔ Segments ➔ Data</label>
+                        <label class="quiz-opt" id="q8_b"><input type="radio" name="q8" value="b"> Data ➔ Segments ➔ Packets ➔ Frames ➔ Bits</label>
+                        <label class="quiz-opt" id="q8_c"><input type="radio" name="q8" value="c"> Packets ➔ Segments ➔ Data ➔ Frames ➔ Bits</label>
+                        <label class="quiz-opt" id="q8_d"><input type="radio" name="q8" value="d"> Segments ➔ Packets ➔ Data ➔ Bits ➔ Frames</label>
+                    </div>
+                </div>
 
-              <div class="section-box" style="border-color: var(--amber);">
-                <h4 style="color: var(--amber);"> טיפ לגבי השכבה  </h4>
-                <p>שימו לב! הדפדפן עצמו <span class="en-term">Chrome / Firefox</span> הוא לא השכבה, אלא **הפרוטוקול שהדפדפן מדבר בו** כמו <span class="en-term">HTTP</span> הוא זה שחי בשכבה 7!</p>
-              </div>
-            </div>
-          </div>
+                <!-- שאלה 9 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>9. מהו התפקיד העיקרי של שכבה 5 <span class="en-term">Session Layer</span>?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q9_a"><input type="radio" name="q9" value="a"> ניתוב חבילות נתונים ברשת האינטרנט</label>
+                        <label class="quiz-opt" id="q9_b"><input type="radio" name="q9" value="b"> הקמה, ניהול, סנכרון Checkpoints וסיום השיחה בין אפליקציות</label>
+                        <label class="quiz-opt" id="q9_c"><input type="radio" name="q9" value="c"> המרת ביטים גולמיים לפולסים של אור</label>
+                        <label class="quiz-opt" id="q9_d"><input type="radio" name="q9" value="d"> הקצאת מספרי פורטים לתוכנות</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 10 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge medium">רמה: בינוני 🟡</span>
+                    <h4>10. כשמריצים פקודת <span class="en-term">ping 8.8.8.8</span> ב-<span class="en-term">CMD</span>, באיזה פרוטוקול ובאיזו שכבה נעשה שימוש?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q10_a"><input type="radio" name="q10" value="a"> פרוטוקול ICMP בשכבה 3 Network</label>
+                        <label class="quiz-opt" id="q10_b"><input type="radio" name="q10" value="b"> פרוטוקול TCP בשכבה 4 Transport</label>
+                        <label class="quiz-opt" id="q10_c"><input type="radio" name="q10" value="c"> פרוטוקול ARP בשכבה 2 Data Link</label>
+                        <label class="quiz-opt" id="q10_d"><input type="radio" name="q10" value="d"> פרוטוקול HTTP בשכבה 7 Application</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 11 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
+                    <h4>11. שכבת קו הנתונים מחולקת לשתי תתי-שכבות. מהן?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q11_a"><input type="radio" name="q11" value="a"> TCP ו-UDP</label>
+                        <label class="quiz-opt" id="q11_b"><input type="radio" name="q11" value="b"> LLC (Logical Link Control) ו-MAC (Media Access Control)</label>
+                        <label class="quiz-opt" id="q11_c"><input type="radio" name="q11" value="c"> IP ו-ICMP</label>
+                        <label class="quiz-opt" id="q11_d"><input type="radio" name="q11" value="d"> ARP ו-RARP</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 12 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
+                    <h4>12. באיזו שכבה נעשה שימוש במספרי פורטים <span class="en-term">Port Numbers</span> כמו 80 או 443?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q12_a"><input type="radio" name="q12" value="a"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q12_b"><input type="radio" name="q12" value="b"> שכבה 4 Transport</label>
+                        <label class="quiz-opt" id="q12_c"><input type="radio" name="q12" value="c"> שכבה 5 Session</label>
+                        <label class="quiz-opt" id="q12_d"><input type="radio" name="q12" value="d"> שכבה 7 Application</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 13 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge easy">רמה: קל 🟢</span>
+                    <h4>13. כבל רשת <span class="en-term">UTP Cat6</span> שנקרע או ניתק מהמחשב מייצג תקלה באיזו שכבה?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q13_a"><input type="radio" name="q13" value="a"> שכבה 1 Physical</label>
+                        <label class="quiz-opt" id="q13_b"><input type="radio" name="q13" value="b"> שכבה 2 Data Link</label>
+                        <label class="quiz-opt" id="q13_c"><input type="radio" name="q13" value="c"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q13_d"><input type="radio" name="q13" value="d"> שכבה 4 Transport</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 14 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
+                    <h4>14. באיזה פרוטוקול נעשה שימוש כדי לתרגם כתובת IP לכתובת MAC ברשת המקומית?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q14_a"><input type="radio" name="q14" value="a"> DNS</label>
+                        <label class="quiz-opt" id="q14_b"><input type="radio" name="q14" value="b"> DHCP</label>
+                        <label class="quiz-opt" id="q14_c"><input type="radio" name="q14" value="c"> ARP (Address Resolution Protocol)</label>
+                        <label class="quiz-opt" id="q14_d"><input type="radio" name="q14" value="d"> BGP</label>
+                    </div>
+                </div>
+
+                <!-- שאלה 15 -->
+                <div class="quiz-q">
+                    <span class="quiz-badge hard">רמה: אתגר 🔴</span>
+                    <h4>15. איזו שכבה במודל ה-OSI מכונה "לב המודל" (Heart of OSI)?</h4>
+                    <div class="quiz-options-grid">
+                        <label class="quiz-opt" id="q15_a"><input type="radio" name="q15" value="a"> שכבה 3 Network</label>
+                        <label class="quiz-opt" id="q15_b"><input type="radio" name="q15" value="b"> שכבה 4 Transport</label>
+                        <label class="quiz-opt" id="q15_c"><input type="radio" name="q15" value="c"> שכבה 5 Session</label>
+                        <label class="quiz-opt" id="q15_d"><input type="radio" name="q15" value="d"> שכבה 2 Data Link</label>
+                    </div>
+                </div>
+
+                <button type="button" class="quiz-btn" onclick="checkQuiz()">בדוק תשובות למבדק 🚀</button>
+            </form>
+
+            <div id="quizResult" class="quiz-result"></div>
         </div>
 
-      </div>
-    </div>
+        <!-- פאנל רפלקציה -->
+        <div class="panel" id="ref-section">
+            <h2>🧠 שאלון רפלקציה לסיכום השיעור</h2>
+            <div class="ref-form">
+                <label for="ref1">1. מה הדבר החדש או הכי מעניין שלמדת היום על מודל ה-OSI?</label>
+                <textarea id="ref1" rows="3" placeholder="כתוב כאן את התשובה שלך..."></textarea>
 
-    <!-- כפתור בולט: סיימתי ללמוד ואני מוכן לבוחן -->
-    <div class="ready-quiz-wrapper">
-      <button type="button" class="start-quiz-btn" onclick="revealQuiz()">
-         סיימתי ללמוד ואני מוכן לבוחן! 
-      </button>
-    </div>
+                <label for="ref2">2. באיזו שכבה לדעתך הכי קל להבין תקלות רשת, ובאיזו הכי מורכב?</label>
+                <textarea id="ref2" rows="3" placeholder="שתף אותנו במחשבות שלך..."></textarea>
 
-  </div>
+                <label for="ref3">3. תן דוגמה מהחיים לשימוש בפורט או בכתובת IP/MAC:</label>
+                <input type="text" id="ref3" placeholder="לדוגמה: כשאני מריץ Ping לאתר...">
 
-  <!-- פאנל המבדק האינטראקטיבי (מוסתר כברירת מחדל) -->
-  <div class="panel" id="quiz-section" style="display: none;">
-    <div class="panel-head">
-      <h2> מבדק ידע אינטראקטיבי מורחב 15 שאלות</h2>
-      <span class="panel-tag mono">EXTENDED_KNOWLEDGE_CHECK</span>
-    </div>
-
-    <!-- חלונית מורה מוגנת בסיסמה -->
-    <div class="teacher-box">
-      <span> חלונית מורה - חשיפת תשובות נכונות למבדק</span>
-      <button type="button" class="teacher-btn" onclick="revealTeacherAnswers()">🔓 הצג תשובות מורה</button>
-    </div>
-
-    <div class="two-column-layout">
-      <div class="osi-diagram-card" onclick="openModal('https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc', 'דיאגרמת עזר למבדק OSI')">
-        <img src="https://lh3.googleusercontent.com/d/1iZ4pPRwaIlPY6gTWsK9TdiReQNhhmiHc" alt="דיאגרמת עזר למבדק OSI">
-        <div>
-          <span class="click-hint">💡 היעזר בדיאגרמה בזמן הפתרון לחץ להגדלה</span>
+                <button type="button" class="submit-btn" style="margin-top: 10px;" onclick="saveReflection()">שמור רפלקציה 💾</button>
+            </div>
+            <div id="refResult" class="quiz-result" style="background: var(--ok-soft); color: var(--ok); border: 2px solid var(--ok);"></div>
         </div>
-      </div>
+    </main>
 
-      <div>
-        <form id="quizForm">
-          <!-- שאלה 1 -->
-          <div class="quiz-q">
-            <span class="quiz-badge easy">רמה: קל 🟢</span>
-            <h4>1. באיזו שכבה במודל ה-<span class="en-term">OSI</span> פועל נתב <span class="en-term">Router</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q1_a"><input type="radio" name="q1" value="a"> שכבה 2 <span class="en-term">Data Link</span></label>
-              <label class="quiz-opt" id="q1_b"><input type="radio" name="q1" value="b"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q1_c"><input type="radio" name="q1" value="c"> שכבה 4 <span class="en-term">Transport</span></label>
-              <label class="quiz-opt" id="q1_d"><input type="radio" name="q1" value="d"> שכבה 1 <span class="en-term">Physical</span></label>
-            </div>
-          </div>
+    <footer>
+        <p style="margin:0">© 2026 אקדמיית האחוואנים, הדרך שלך לרשתות ותקשורת</p>
+        <span>מודל 7 השכבות OSI // כל השכבות במקום אחד</span>
+    </footer>
 
-          <!-- שאלה 2 -->
-          <div class="quiz-q">
-            <span class="quiz-badge easy">רמה: קל 🟢</span>
-            <h4>2. מהי יחידת המידע <span class="en-term">PDU</span> בשכבה 4 <span class="en-term">Transport Layer</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q2_a"><input type="radio" name="q2" value="a"> <span class="en-term">Packet</span> חבילה</label>
-              <label class="quiz-opt" id="q2_b"><input type="radio" name="q2" value="b"> <span class="en-term">Frame</span> מסגרת</label>
-              <label class="quiz-opt" id="q2_c"><input type="radio" name="q2" value="c"> <span class="en-term">Segment</span> סגמנט</label>
-              <label class="quiz-opt" id="q2_d"><input type="radio" name="q2" value="d"> <span class="en-term">Bits</span> ביטים</label>
-            </div>
-          </div>
-
-          <!-- שאלה 3 -->
-          <div class="quiz-q">
-            <span class="quiz-badge easy">רמה: קל 🟢</span>
-            <h4>3. באיזו שכבה מתרחשת הצפנת נתונים כמו <span class="en-term">SSL/TLS</span> ודחיסת מידע?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q3_a"><input type="radio" name="q3" value="a"> שכבה 6 <span class="en-term">Presentation</span></label>
-              <label class="quiz-opt" id="q3_b"><input type="radio" name="q3" value="b"> שכבה 7 <span class="en-term">Application</span></label>
-              <label class="quiz-opt" id="q3_c"><input type="radio" name="q3" value="c"> שכבה 5 <span class="en-term">Session</span></label>
-              <label class="quiz-opt" id="q3_d"><input type="radio" name="q3" value="d"> שכבה 2 <span class="en-term">Data Link</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 4 -->
-          <div class="quiz-q">
-            <span class="quiz-badge easy">רמה: קל 🟢</span>
-            <h4>4. באיזו שכבה פועל מתג רשת רגיל <span class="en-term">L2 Switch</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q4_a"><input type="radio" name="q4" value="a"> שכבה 1 <span class="en-term">Physical</span></label>
-              <label class="quiz-opt" id="q4_b"><input type="radio" name="q4" value="b"> שכבה 2 <span class="en-term">Data Link</span></label>
-              <label class="quiz-opt" id="q4_c"><input type="radio" name="q4" value="c"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q4_d"><input type="radio" name="q4" value="d"> שכבה 4 <span class="en-term">Transport</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 5 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>5. פרוטוקולים כמו <span class="en-term">HTTP</span>, <span class="en-term">DNS</span>, ו-<span class="en-term">SMTP</span> שייכים לאיזו שכבה במודל ה-<span class="en-term">OSI</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q5_a"><input type="radio" name="q5" value="a"> שכבה 5 <span class="en-term">Session</span></label>
-              <label class="quiz-opt" id="q5_b"><input type="radio" name="q5" value="b"> שכבה 6 <span class="en-term">Presentation</span></label>
-              <label class="quiz-opt" id="q5_c"><input type="radio" name="q5" value="c"> שכבה 7 <span class="en-term">Application</span></label>
-              <label class="quiz-opt" id="q5_d"><input type="radio" name="q5" value="d"> שכבה 4 <span class="en-term">Transport</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 6 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>6. כתובת <span class="en-term">MAC</span> הינה כתובת פיזית המוטבעת בכרטיס הרשת. לאיזו שכבה היא שייכת?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q6_a"><input type="radio" name="q6" value="a"> שכבה 1 <span class="en-term">Physical</span></label>
-              <label class="quiz-opt" id="q6_b"><input type="radio" name="q6" value="b"> שכבה 2 <span class="en-term">Data Link</span></label>
-              <label class="quiz-opt" id="q6_c"><input type="radio" name="q6" value="c"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q6_d"><input type="radio" name="q6" value="d"> שכבה 4 <span class="en-term">Transport</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 7 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>7. מהי התכונה המרכזית של פרוטוקול <span class="en-term">TCP</span> לעומת <span class="en-term">UDP</span> בשכבה 4?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q7_a"><input type="radio" name="q7" value="a"> <span class="en-term">TCP</span> מהיר יותר וללא בדיקת שגיאות</label>
-              <label class="quiz-opt" id="q7_b"><input type="radio" name="q7" value="b"> <span class="en-term">TCP</span> מעביר מידע ללא הקמת חיבור מוקדם</label>
-              <label class="quiz-opt" id="q7_c"><input type="radio" name="q7" value="c"> <span class="en-term">TCP</span> מבטיח הגעת נתונים <span class="en-term">Connection-Oriented</span> ולוחץ ידיים ב-<span class="en-term">Three-Way Handshake</span></label>
-              <label class="quiz-opt" id="q7_d"><input type="radio" name="q7" value="d"> <span class="en-term">TCP</span> פועל אך ורק בשכבה 3</label>
-            </div>
-          </div>
-
-          <!-- שאלה 8 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>8. מהו הסדר הנכון של הכמסת הנתונים <span class="en-term">Encapsulation</span> משכבה 7 ועד לשכבה 1?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q8_a"><input type="radio" name="q8" value="a"> <span class="en-term">Bits ➔ Frames ➔ Packets ➔ Segments ➔ Data</span></label>
-              <label class="quiz-opt" id="q8_b"><input type="radio" name="q8" value="b"> <span class="en-term">Data ➔ Segments ➔ Packets ➔ Frames ➔ Bits</span></label>
-              <label class="quiz-opt" id="q8_c"><input type="radio" name="q8" value="c"> <span class="en-term">Packets ➔ Segments ➔ Data ➔ Frames ➔ Bits</span></label>
-              <label class="quiz-opt" id="q8_d"><input type="radio" name="q8" value="d"> <span class="en-term">Segments ➔ Packets ➔ Data ➔ Bits ➔ Frames</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 9 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>9. מהו התפקיד העיקרי של שכבה 5 <span class="en-term">Session Layer</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q9_a"><input type="radio" name="q9" value="a"> ניתוב חבילות נתונים ברשת האינטרנט העולמית</label>
-              <label class="quiz-opt" id="q9_b"><input type="radio" name="q9" value="b"> הקמה, ניהול, סנכרון <span class="en-term">Checkpoints</span> וסיום השיחה בין אפליקציות</label>
-              <label class="quiz-opt" id="q9_c"><input type="radio" name="q9" value="c"> המרת ביטים גולמיים לפולסים של אור בסיבים אופטיים</label>
-              <label class="quiz-opt" id="q9_d"><input type="radio" name="q9" value="d"> הקצאת מספרי פורטים לתוכנות במחשב</label>
-            </div>
-          </div>
-
-          <!-- שאלה 10 -->
-          <div class="quiz-q">
-            <span class="quiz-badge medium">רמה: בינוני 🟡</span>
-            <h4>10. כשמריצים פקודת <span class="en-term">ping 8.8.8.8</span> ב-<span class="en-term">CMD</span>, באיזה פרוטוקול ובאיזו שכבה נעשה שימוש עיקרי?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q10_a"><input type="radio" name="q10" value="a"> פרוטוקול <span class="en-term">ICMP</span> בשכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q10_b"><input type="radio" name="q10" value="b"> פרוטוקול <span class="en-term">TCP</span> בשכבה 4 <span class="en-term">Transport</span></label>
-              <label class="quiz-opt" id="q10_c"><input type="radio" name="q10" value="c"> פרוטוקול <span class="en-term">ARP</span> בשכבה 2 <span class="en-term">Data Link</span></label>
-              <label class="quiz-opt" id="q10_d"><input type="radio" name="q10" value="d"> פרוטוקול <span class="en-term">HTTP</span> בשכבה 7 <span class="en-term">Application</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 11 -->
-          <div class="quiz-q">
-            <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
-            <h4>11. שכבת קו הנתונים <span class="en-term">Data Link - Layer 2</span> מחולקת לשתי תתי-שכבות. מהן?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q11_a"><input type="radio" name="q11" value="a"> <span class="en-term">TCP</span> ו-<span class="en-term">UDP</span></label>
-              <label class="quiz-opt" id="q11_b"><input type="radio" name="q11" value="b"> <span class="en-term">LLC Logical Link Control</span> ו-<span class="en-term">MAC Media Access Control</span></label>
-              <label class="quiz-opt" id="q11_c"><input type="radio" name="q11" value="c"> <span class="en-term">IP</span> ו-<span class="en-term">ICMP</span></label>
-              <label class="quiz-opt" id="q11_d"><input type="radio" name="q11" value="d"> <span class="en-term">ARP</span> ו-<span class="en-term">RARP</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 12 -->
-          <div class="quiz-q">
-            <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
-            <h4>12. באיזו שכבה נעשה שימוש במספרי פורטים <span class="en-term">Port Numbers</span> כמו <span class="en-term">Port 80</span> או <span class="en-term">Port 443</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q12_a"><input type="radio" name="q12" value="a"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q12_b"><input type="radio" name="q12" value="b"> שכבה 4 <span class="en-term">Transport</span></label>
-              <label class="quiz-opt" id="q12_c"><input type="radio" name="q12" value="c"> שכבה 5 <span class="en-term">Session</span></label>
-              <label class="quiz-opt" id="q12_d"><input type="radio" name="q12" value="d"> שכבה 7 <span class="en-term">Application</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 13 -->
-          <div class="quiz-q">
-            <span class="quiz-badge easy">רמה: קל 🟢</span>
-            <h4>13. כבל רשת <span class="en-term">UTP Cat6</span> שנקרע או ניתק מפתח המחשב מייצג תקלה באיזו שכבה?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q13_a"><input type="radio" name="q13" value="a"> שכבה 1 <span class="en-term">Physical</span></label>
-              <label class="quiz-opt" id="q13_b"><input type="radio" name="q13" value="b"> שכבה 2 <span class="en-term">Data Link</span></label>
-              <label class="quiz-opt" id="q13_c"><input type="radio" name="q13" value="c"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q13_d"><input type="radio" name="q13" value="d"> שכבה 4 <span class="en-term">Transport</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 14 -->
-          <div class="quiz-q">
-            <span class="quiz-badge hard">רמה: מתקדם 🔴</span>
-            <h4>14. באיזה פרוטוקול נעשה שימוש כדי לתרגם כתובת <span class="en-term">IP</span> לכתובת <span class="en-term">MAC</span> ברשת המקומית?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q14_a"><input type="radio" name="q14" value="a"> <span class="en-term">DNS</span></label>
-              <label class="quiz-opt" id="q14_b"><input type="radio" name="q14" value="b"> <span class="en-term">DHCP</span></label>
-              <label class="quiz-opt" id="q14_c"><input type="radio" name="q14" value="c"> <span class="en-term">ARP Address Resolution Protocol</span></label>
-              <label class="quiz-opt" id="q14_d"><input type="radio" name="q14" value="d"> <span class="en-term">BGP</span></label>
-            </div>
-          </div>
-
-          <!-- שאלה 15 -->
-          <div class="quiz-q">
-            <span class="quiz-badge hard">רמה: אתגר 🔴</span>
-            <h4>15. איזו שכבה במודל ה-<span class="en-term">OSI</span> מכונה "לב המודל" <span class="en-term">Heart of OSI</span>?</h4>
-            <div class="quiz-options-grid">
-              <label class="quiz-opt" id="q15_a"><input type="radio" name="q15" value="a"> שכבה 3 <span class="en-term">Network</span></label>
-              <label class="quiz-opt" id="q15_b"><input type="radio" name="q15" value="b"> שכבה 4 <span class="en-term">Transport</span></label>
-              <label class="quiz-opt" id="q15_c"><input type="radio" name="q15" value="c"> שכבה 5 <span class="en-term">Session</span></label>
-              <label class="quiz-opt" id="q15_d"><input type="radio" name="q15" value="d"> שכבה 2 <span class="en-term">Data Link</span></label>
-            </div>
-          </div>
-
-          <button type="button" class="quiz-btn" onclick="checkQuiz()">בדוק תשובות למבדק 🚀</button>
-        </form>
-
-        <div id="quizResult" class="quiz-result"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- פאנל רפלקציה -->
-  <div class="panel" id="ref-section">
-    <div class="panel-head">
-      <h2>🧠 שאלון רפלקציה לסיכום השיעור</h2>
-      <span class="panel-tag mono">STUDENT_REFLECTION</span>
-    </div>
-
-    <div class="ref-form">
-      <label for="ref1">1. מה הדבר החדש או הכי מעניין שלמדת היום על מודל ה-OSI?</label>
-      <textarea id="ref1" rows="3" placeholder="כתוב כאן את התשובה שלך..."></textarea>
-
-      <label for="ref2">2. באיזו שכבה לדעתך הכי קל להבין תקלות רשת, ובאיזו הכי מורכב? הסבר בקצרה.</label>
-      <textarea id="ref2" rows="3" placeholder="שתף אותנו במחשבות שלך..."></textarea>
-
-      <label for="ref3">3. תן דוגמה מהחיים לשימוש בפורט או בכתובת IP/MAC שלמדת עליה השיעור:</label>
-      <input type="text" id="ref3" placeholder="לדוגמה: כשאני מריץ Ping לאתר...">
-
-      <button type="button" class="quiz-btn" style="background: var(--green); margin-top: 10px;" onclick="saveReflection()">שמור רפלקציה 💾</button>
-    </div>
-    <div id="refResult" class="quiz-result" style="background: var(--green-soft); color: var(--green); border: 1px solid var(--green);"></div>
-  </div>
-
-</div>
-
-<!-- 🤖 צומת העוזר הצף -->
-<div class="bot-widget collapsed" id="botWidget" onclick="expandBot(event)">
-    <div class="bot-header" onclick="toggleBot(event)">
-        <span class="dot"></span> <span>NODE: DAN-GPT // ONLINE</span>
-        <button class="bot-close" onclick="toggleBot(event)" title="סגור/פתח">✕</button>
-    </div>
-
-    <div class="bot-body">
-        <img class="bot-avatar" src="https://lh3.googleusercontent.com/d/1fzqv93VKIW_VT8-e1HdJxBmbU2sFnwlb" alt="דן GPT עוזר הפרויקט">
-
-        <p class="greet">שלום תלמידים 👋</p>
-        <p class="lead">אני דן GPT. משהו לא ברור במודל ה-OSI? צריכים עזרה במעבדה?</p>
-
-        <div class="bot-chips">
-            <span class="bot-chip">OSI Layers</span>
-            <span class="bot-chip">TCP vs UDP</span>
-            <span class="bot-chip">IP Routing</span>
-            <span class="bot-chip">MAC Address</span>
+    <!-- MODAL LIGHTBOX -->
+    <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <img id="modalImg" src="" alt="תמונה מוגדלת">
+            <div class="modal-caption" id="modalCaption"></div>
         </div>
-
-        <a class="bot-btn" href="https://gemini.google.com/gem/13FFjtbW5S3yg0EE1qBEQiP8GEMwoepKu?usp=sharing" target="_blank" rel="noopener">
-            $ connect --gem dan-gpt
-        </a>
     </div>
-</div>
 
-<!-- MODAL LIGHTBOX תמונות מוגדלות -->
-<div class="modal-overlay" id="imageModal" onclick="closeModal()">
-  <div class="modal-content" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <img id="modalImg" src="" alt="תמונה מוגדלת">
-    <div class="modal-caption" id="modalCaption">דיאגרמת מודל ה-OSI באיכות גבוהה</div>
-  </div>
-</div>
+    <!-- עוזר דן GPT -->
+    <div class="bot collapsed" id="botWidget">
+        <button class="bot-fab" onclick="setBot(true)" aria-label="פתח את העוזר דן GPT">
+            <img src="https://lh3.googleusercontent.com/d/1fzqv93VKIW_VT8-e1HdJxBmbU2sFnwlb" alt="דן GPT">
+        </button>
+        <div class="bot-card">
+            <div class="bot-top">
+                <span>דן GPT מחובר</span>
+                <button onclick="setBot(false)" aria-label="סגור">✕</button>
+            </div>
+            <div class="bot-body">
+                <img src="https://lh3.googleusercontent.com/d/1fzqv93VKIW_VT8-e1HdJxBmbU2sFnwlb" alt="דן GPT">
+                <p><b>שלום תלמידים 👋</b><br>אני דן GPT. משהו לא ברור במודל ה-OSI?</p>
+                <a class="bot-link" href="https://gemini.google.com/gem/13FFjtbW5S3yg0EE1qBEQiP8GEMwoepKu?usp=sharing" target="_blank" rel="noopener">לשיחה עם דן</a>
+            </div>
+        </div>
+    </div>
 
-<footer>
-  session: מודל ה-OSI בכיף // אקדמיית השותפים // כל 7 השכבות במקום אחד // בהצלחה 💪
-</footer>
+    <script>
+        const correctAnswers = {
+            q1: 'b', q2: 'c', q3: 'a', q4: 'b', q5: 'c',
+            q6: 'b', q7: 'c', q8: 'b', q9: 'b', q10: 'a',
+            q11: 'b', q12: 'b', q13: 'a', q14: 'c', q15: 'b'
+        };
 
-<script>
-document.getElementById('current-date').textContent = new Date().toLocaleDateString('he-IL');
+        function openTab(evt, tabName, num, name, pdu, dev) {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.querySelector('.two-column-layout').style.display = 'grid';
 
-const correctAnswers = {
-  q1: 'b', q2: 'c', q3: 'a', q4: 'b', q5: 'c',
-  q6: 'b', q7: 'c', q8: 'b', q9: 'b', q10: 'a',
-  q11: 'b', q12: 'b', q13: 'a', q14: 'c', q15: 'b'
-};
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
 
-function openTab(evt, tabName, num, name, pdu, dev) {
-  var i, tabcontent, tablinks;
-  
-  tabcontent = document.getElementsByClassName("tab-content");
-  for (i = 0; i < tabcontent.length; i++) {
-    tabcontent[i].classList.remove("active");
-  }
+            const tabs = document.querySelectorAll(".tabs .tab");
+            tabs.forEach(t => t.classList.remove("active"));
 
-  tablinks = document.getElementsByClassName("tab-btn");
-  for (i = 0; i < tablinks.length; i++) {
-    tablinks[i].classList.remove("active");
-  }
+            document.getElementById(tabName).classList.add("active");
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add("active");
 
-  document.getElementById(tabName).classList.add("active");
-  evt.currentTarget.classList.add("active");
+            if (num) {
+                document.getElementById('meta-num').textContent = num;
+                document.getElementById('meta-name').textContent = name;
+                document.getElementById('meta-pdu').textContent = pdu;
+                document.getElementById('meta-dev').textContent = dev;
+            }
 
-  // עדכון קופסת הנתונים הכלליים בסיידבר
-  if (num) {
-    document.getElementById('meta-num').textContent = num;
-    document.getElementById('meta-name').textContent = name;
-    document.getElementById('meta-pdu').textContent = pdu;
-    document.getElementById('meta-dev').textContent = dev;
-  }
-}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-function toggleDark(){
-  document.body.classList.toggle("dark");
-  const btn = document.getElementById("darkToggleBtn");
-  btn.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
-}
+        function revealQuiz() {
+            document.querySelector('.two-column-layout').style.display = 'none';
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            const tabs = document.querySelectorAll(".tabs .tab");
+            tabs.forEach(t => t.classList.remove("active"));
 
-function revealQuiz() {
-  const quizSec = document.getElementById('quiz-section');
-  quizSec.style.display = 'block';
-  quizSec.scrollIntoView({ behavior: 'smooth' });
-}
+            const quizSec = document.getElementById('quiz-section');
+            quizSec.style.display = 'block';
+            quizSec.scrollIntoView({ behavior: 'smooth' });
+        }
 
-function openModal(imgSrc, captionText) {
-  const modal = document.getElementById('imageModal');
-  const modalImg = document.getElementById('modalImg');
-  const caption = document.getElementById('modalCaption');
-  modalImg.src = imgSrc;
-  caption.textContent = captionText || 'תמונה מוגדלת';
-  modal.classList.add('active');
-}
+        function applyDark(on) {
+            document.body.classList.toggle('dark', on);
+            document.getElementById('darkToggleBtn').textContent = on ? '☀️ מצב יום' : '🌙 מצב לילה';
+        }
 
-function closeModal() {
-  const modal = document.getElementById('imageModal');
-  modal.classList.remove('active');
-}
+        function toggleDark() {
+            const on = !document.body.classList.contains('dark');
+            applyDark(on);
+            try { localStorage.setItem('osi_academy_dark', on ? '1' : '0'); } catch (e) {}
+        }
 
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') closeModal();
-});
+        function setBot(open) {
+            document.getElementById('botWidget').classList.toggle('collapsed', !open);
+        }
 
-function revealTeacherAnswers() {
-  const pwd = prompt("אנא הזן סיסמת מורה:");
-  if (pwd === "sahar") {
-    alert("סיסמה נכונה! התשובות הנכונות מסומנות כעת בירוק.");
-    for (let q in correctAnswers) {
-      let correctVal = correctAnswers[q];
-      let radioBtn = document.querySelector(`input[name="${q}"][value="${correctVal}"]`);
-      if (radioBtn) {
-        radioBtn.checked = true;
-      }
-      let optLabel = document.getElementById(`${q}_${correctVal}`);
-      if (optLabel) {
-        optLabel.classList.add('correct-highlight');
-      }
-    }
-  } else if (pwd !== null) {
-    alert("סיסמה שגויה! הגישה נדחתה.");
-  }
-}
+        function openModal(imgSrc, captionText) {
+            const modal = document.getElementById('imageModal');
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalCaption').textContent = captionText || 'תמונה מוגדלת';
+            modal.classList.add('active');
+        }
 
-function checkQuiz() {
-  let score = 0;
-  let total = 15;
-  let unanswered = 0;
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
 
-  for (let i = 1; i <= total; i++) {
-    let qName = 'q' + i;
-    let selected = document.querySelector('input[name="' + qName + '"]:checked');
-    if (!selected) {
-      unanswered++;
-    } else if (selected.value === correctAnswers[qName]) {
-      score++;
-    }
-  }
+        function revealTeacherAnswers() {
+            const pwd = prompt("אנא הזן סיסמת מורה:");
+            if (pwd && pwd.trim().toLowerCase() === "sahar") {
+                alert("סיסמה נכונה! התשובות הנכונות מסומנות כעת בירוק.");
+                for (let q in correctAnswers) {
+                    let correctVal = correctAnswers[q];
+                    let radioBtn = document.querySelector(`input[name="${q}"][value="${correctVal}"]`);
+                    if (radioBtn) radioBtn.checked = true;
+                    let optLabel = document.getElementById(`${q}_${correctVal}`);
+                    if (optLabel) optLabel.classList.add('correct-highlight');
+                }
+            } else if (pwd !== null) {
+                alert("סיסמה שגויה!");
+            }
+        }
 
-  var res = document.getElementById('quizResult');
-  res.style.display = 'block';
+        function checkQuiz() {
+            let score = 0, total = 15, unanswered = 0;
+            for (let i = 1; i <= total; i++) {
+                let qName = 'q' + i;
+                let selected = document.querySelector('input[name="' + qName + '"]:checked');
+                if (!selected) unanswered++;
+                else if (selected.value === correctAnswers[qName]) score++;
+            }
 
-  let percentage = Math.round((score / total) * 100);
+            var res = document.getElementById('quizResult');
+            res.style.display = 'block';
+            let percentage = Math.round((score / total) * 100);
 
-  if (unanswered > 0) {
-    res.style.background = 'var(--amber-soft)';
-    res.style.color = 'var(--amber)';
-    res.style.border = '2px solid var(--amber)';
-    res.innerHTML = '⚠️ שים לב! יש ' + unanswered + ' שאלות שלא ענית עליהן. ענית נכון על ' + score + ' מתוך ' + total + ' שאלות (' + percentage + '%). השלם את השאלות ונסו שוב!';
-    return;
-  }
+            if (unanswered > 0) {
+                res.style.background = 'var(--bad-soft)';
+                res.style.color = 'var(--bad)';
+                res.style.border = '2px solid var(--bad)';
+                res.innerHTML = '⚠️ שים לב! יש ' + unanswered + ' שאלות שלא ענית עליהן. ענית נכון על ' + score + ' מתוך ' + total + ' (' + percentage + '%).';
+                return;
+            }
 
-  if (score === 15) {
-    res.style.background = 'var(--green-soft)';
-    res.style.color = 'var(--green)';
-    res.style.border = '2px solid var(--green)';
-    res.innerHTML = '🏆 אלופים מטורפים! ציון 100% (15/15)! עניתם נכון על כל השאלות ברמות הקושי השונות!';
-  } else if (score >= 11) {
-    res.style.background = 'var(--cyan-soft)';
-    res.style.color = 'var(--cyan)';
-    res.style.border = '2px solid var(--cyan)';
-    res.innerHTML = '🌟 עבודה מצוינת! קיבלתם ' + score + ' מתוך ' + total + ' (' + percentage + '%). שליטה נהדרת בחומר!';
-  } else {
-    res.style.background = 'var(--amber-soft)';
-    res.style.color = 'var(--amber)';
-    res.style.border = '2px solid var(--amber)';
-    res.innerHTML = '👍 קיבלתם ' + score + ' מתוך ' + total + ' (' + percentage + '%). כדאי לעבור שוב על הטאבים ולנסות שוב!';
-  }
-}
+            if (score === 15) {
+                res.style.background = 'var(--ok-soft)';
+                res.style.color = 'var(--ok)';
+                res.style.border = '2px solid var(--ok)';
+                res.innerHTML = '🏆 אלופים מטורפים! ציון 100% (15/15)! שליטה מושלמת במודל ה-OSI!';
+            } else {
+                res.style.background = 'var(--term-soft)';
+                res.style.color = 'var(--term)';
+                res.style.border = '2px solid var(--term)';
+                res.innerHTML = '👍 קיבלתם ' + score + ' מתוך ' + total + ' (' + percentage + '%). כל הכבוד!';
+            }
+        }
 
-function saveReflection() {
-  var r1 = document.getElementById('ref1').value;
-  var res = document.getElementById('refResult');
-  
-  if(r1.trim() === '') {
-    alert('אנא למלא לפחות את השאלה הראשונה ברפלקציה 🙂');
-    return;
-  }
-  
-  res.style.display = 'block';
-  res.innerHTML = '🎉 הרפלקציה נשמרה בהצלחה! עבודה מצוינת.';
-}
+        function saveReflection() {
+            var r1 = document.getElementById('ref1').value;
+            var res = document.getElementById('refResult');
+            if (r1.trim() === '') {
+                alert('אנא מלא לפחות את השאלה הראשונה ברפלקציה 🙂');
+                return;
+            }
+            res.style.display = 'block';
+            res.innerHTML = '🎉 הרפלקציה נשמרה בהצלחה! עבודה מצוינת.';
+        }
 
-function toggleBot(evt){
-  evt.stopPropagation();
-  document.getElementById("botWidget").classList.toggle("collapsed");
-}
-
-function expandBot(evt){
-  const widget = document.getElementById("botWidget");
-  if (widget.classList.contains("collapsed")) {
-    widget.classList.remove("collapsed");
-  }
-}
-</script>
-
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                if (localStorage.getItem('osi_academy_dark') === '1') applyDark(true);
+            } catch (e) {}
+        });
+    </script>
 </body>
 </html>
