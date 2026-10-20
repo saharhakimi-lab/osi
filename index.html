@@ -525,9 +525,11 @@
         }
         .ref-form textarea:focus, .ref-form input[type="text"]:focus { border-color: var(--red); outline: none; }
 
-        /* MODAL LIGHTBOX */
+        /* MODAL LIGHTBOX WITH ZOOM & SCROLL */
         .modal-overlay {
-            display: none;
+            display: flex;
+            opacity: 0;
+            pointer-events: none;
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.9);
@@ -536,12 +538,18 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            overflow: hidden;
+            transition: opacity 0.2s ease;
         }
-        .modal-overlay.active { display: flex; }
-        .modal-content { position: relative; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; }
-        .modal-content img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; object-fit: contain; }
+        .modal-overlay.active { 
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content { position: relative; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .modal-content img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; object-fit: contain; transition: transform 0.1s ease-out; cursor: grab; }
+        .modal-content img:active { cursor: grabbing; }
         .modal-close {
-            position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: grid; place-items: center;
+            position: absolute; top: -16px; right: -16px; width: 44px; height: 44px; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 50%; font-size: 1.2rem; font-weight: 900; cursor: pointer; display: grid; place-items: center; z-index: 1001;
         }
         .modal-caption { color: #fff; font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 1rem; margin-top: 12px; text-align: center; }
 
@@ -644,6 +652,12 @@
             <div class="two-column-layout">
                 <!-- עמודה ימנית: סיידבר קבוע עם נתונים ודיאגרמה -->
                 <div class="osi-sidebar">
+                    <!-- התמונה החדשה שסופקה - ממקומת מעל הדיאגרמה -->
+                    <div class="osi-diagram-card" onclick="openModal('https://lh3.googleusercontent.com/d/1vDp2M7Uu9KuS9HY1G9Q4AZ8SXnma4jIN', '')">
+                        <img src="https://lh3.googleusercontent.com/d/1vDp2M7Uu9KuS9HY1G9Q4AZ8SXnma4jIN" alt="תמונה">
+                        <div><span class="click-hint">🔍 לחץ להגדלה וזום</span></div>
+                    </div>
+
                     <div class="meta-box" id="sidebar-meta">
                         <div class="meta-item"><span class="meta-label">מספר:</span><span class="meta-val"><span class="en-term" id="meta-num">Layer 1</span></span></div>
                         <div class="meta-item"><span class="meta-label">שם:</span><span class="meta-val"><span class="en-term" id="meta-name">Physical</span></span></div>
@@ -1014,11 +1028,11 @@
         <span>מודל 7 השכבות OSI // כל השכבות במקום אחד</span>
     </footer>
 
-    <!-- MODAL LIGHTBOX -->
-    <div class="modal-overlay" id="imageModal" onclick="closeModal()">
+    <!-- MODAL LIGHTBOX WITH ZOOM & SCROLL -->
+    <div class="modal-overlay" id="imageModal" onclick="closeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal()">✕</button>
-            <img id="modalImg" src="" alt="תמונה מוגדלת">
+            <button class="modal-close" onclick="closeModal(event)">✕</button>
+            <img id="modalImg" src="" alt="תמונה מוגדלת" onwheel="zoomModalImg(event)">
             <div class="modal-caption" id="modalCaption"></div>
         </div>
     </div>
@@ -1047,6 +1061,8 @@
             q6: 'b', q7: 'c', q8: 'b', q9: 'b', q10: 'a',
             q11: 'b', q12: 'b', q13: 'a', q14: 'c', q15: 'b'
         };
+
+        let currentScale = 1;
 
         function openTab(evt, tabName, num, name, pdu, dev) {
             document.getElementById('quiz-section').style.display = 'none';
@@ -1104,13 +1120,33 @@
 
         function openModal(imgSrc, captionText) {
             const modal = document.getElementById('imageModal');
-            document.getElementById('modalImg').src = imgSrc;
-            document.getElementById('modalCaption').textContent = captionText || 'תמונה מוגדלת';
+            const img = document.getElementById('modalImg');
+            img.src = imgSrc;
+            currentScale = 1;
+            img.style.transform = `scale(${currentScale})`;
+            
+            const caption = document.getElementById('modalCaption');
+            caption.textContent = captionText || '';
+            caption.style.display = captionText ? 'block' : 'none';
+
             modal.classList.add('active');
         }
 
-        function closeModal() {
-            document.getElementById('imageModal').classList.remove('active');
+        function closeModal(event) {
+            if (!event || event.target.classList.contains('modal-overlay') || event.target.classList.contains('modal-close')) {
+                document.getElementById('imageModal').classList.remove('active');
+            }
+        }
+
+        function zoomModalImg(event) {
+            event.preventDefault();
+            const img = document.getElementById('modalImg');
+            if (event.deltaY < 0) {
+                currentScale += 0.15;
+            } else {
+                currentScale = Math.max(0.5, currentScale - 0.15);
+            }
+            img.style.transform = `scale(${currentScale})`;
         }
 
         function revealTeacherAnswers() {
